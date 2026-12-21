@@ -1,22 +1,32 @@
 # Azure Playground
 
-[Open the interactive course](https://domenicolabaki.github.io/azure-playground/)
+[Start on the roadmap](https://domenicolabaki.github.io/azure-playground/)
 
-Select the flow title to switch between six fictional scenarios. Run a trace, inspect any node, simulate a fault and take a challenge. The resource library links to Microsoft Learn.
+Learn how a browser request reaches the cloud, follow it through Azure services, and build a working diagram for a fictional business problem.
 
-This independent teaching tool uses illustrative data, timings and simplified diagrams. It makes no Azure calls. Challenge completion is stored locally in the browser.
+- [Web basics](https://domenicolabaki.github.io/azure-playground/#basics) introduces HTTP with an order lookup and an editable shop.
+- [Meet Azure](https://domenicolabaki.github.io/azure-playground/#azure) covers resource organization, hosting, availability and cost.
+- [Resources](https://domenicolabaki.github.io/azure-playground/#library) explains 25 concepts and links to Microsoft Learn.
+- [Flow lab](https://domenicolabaki.github.io/azure-playground/#lab) follows six flows and shows what happens when a step fails.
+- [Builder](https://domenicolabaki.github.io/azure-playground/#builder) lets you assemble a booking lookup, print queue, reminder workflow or photo processing pipeline.
+- [Challenges](https://domenicolabaki.github.io/azure-playground/#challenges) tests one decision from each Azure flow.
 
-Open index.html directly or serve this directory with a static web server. No build or credentials are needed. GitHub Pages serves the root of main.
+## Building a diagram
 
-- course.js contains the resource entries, steps, faults and questions.
-- art.js draws the diagrams and icons.
-- app.js controls navigation and playback.
+Drag a resource into an empty space or select it to place it automatically. Drag between two resources or select the sender and then the receiver. Select a connection below the diagram to remove it. Run the design to see the first missing or incorrect step. Undo reverses the latest edit.
+
+The builder checks directed connections against the requirements of each scenario. It supports a limited set of designs and does not provision Azure services. Progress is stored in the current browser. Diagrams and practice orders reset on reload.
+
+## Development
+
+Open index.html or serve the repository root with a static server. GitHub Pages serves main. No build step is required.
+
+- learn.js contains the roadmap and interactive Azure lessons.
+- builder.js contains the scenarios, diagram controls and validation rules.
+- basics.js contains the HTTP lessons and order simulation.
+- course.js contains the resource entries, flows, faults and questions.
+- art.js draws the illustrations and icons.
+- app.js controls navigation and flow playback.
 - style.css defines desktop and mobile layouts.
 
-## First visit
-
-Start with [Web basics](https://domenicolabaki.github.io/azure-playground/#basics). Follow an order lookup, inspect a simplified HTTP exchange, try seven methods and simulate errors. The practice shop resets when you reload. The six introductory questions are separate from saved Azure challenge progress.
-
-Open the [Flow lab](https://domenicolabaki.github.io/azure-playground/#lab) to see where Azure services fit. Each step starts with a plain-language explanation. Expand “How it works in Azure” for the technical version.
-
-The beginner lessons and local shop simulation live in basics.js. For further reading, see MDN’s [HTTP methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods) and [status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status).
+See MDN’s [HTTP methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods) and [status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status) for further reading.

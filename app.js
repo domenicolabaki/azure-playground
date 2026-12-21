@@ -3,7 +3,7 @@ let index=0,pos=0,playing=false,timer,broken=false,page,done=[],speed=1
 try{done=JSON.parse(localStorage.getItem('azureLabProgress'))||[]}catch{}
 const labNow=()=>labs[index], btn=(label,action,cls='',aria='')=>`<button class="${cls}" onclick="${action.replaceAll('"','&quot;')}" ${aria?'aria-label="'+aria+'" title="'+aria+'"':''}>${label}</button>`
 function progress(){
-$('#progress').innerHTML=`<i style="--percent:${done.length/6*100}%"></i>${done.length}/6 <span>flows</span>`
+$('#progress').innerHTML=`<i style="--percent:${done.length/6*100}%"></i>${done.length}/6 <span>challenges</span>`
 }
 $('#progress').onclick=()=>choose(true)
 function openBox(title,content){
@@ -14,7 +14,7 @@ modal.scrollTop=0
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
 function choose(track=false){
 stop()
-openBox(track?'Your progress':'Choose a flow',(track?'<p>The Basics exercises are for practice. Answer each Azure flow’s challenge correctly to complete it. Progress stays in this browser.</p>':'')+labs.map((l,i)=>btn('<strong>0'+(i+1)+'</strong><div><b>'+l.name+'</b><small>'+l.desc+'</small></div>'+icon(done.includes(i)?'check':'next'),'start('+i+','+track+')','row')).join(''))
+openBox(track?'Your progress':'Choose a flow',(track?'<p>Answer a challenge correctly to complete its flow.</p>':'')+labs.map((l,i)=>btn('<strong>0'+(i+1)+'</strong><div><b>'+l.name+'</b><small>'+l.desc+'</small></div>'+icon(done.includes(i)?'check':'next'),'start('+i+','+track+')','row')).join(''))
 }
 function start(i,quiz=false){
 modal.close();stop();index=i;pos=0;broken=false;main.className='wrap'
@@ -23,12 +23,16 @@ if(page===dest)render()
 else location.hash=dest
 }
 function render(){
+halt();main.onpointerdown=null
 clearTimeout(timer);playing=false;modal.close()
 page=location.hash.slice(1)
-if(!['basics','lab','library','challenges'].includes(page))page='basics'
-$('nav').innerHTML=['basics','lab','library','challenges'].map((s,i)=>`<a href="#${s}" class="${page===s?'active':''}">${icon(['info','lab','book','award'][i])}${['Basics','Flow lab','Resources','Challenges'][i]}</a>`).join('')
+if(!['home','basics','azure','library','lab','builder','challenges'].includes(page))page='home'
+$('nav').innerHTML=['home','basics','azure','library','lab','builder','challenges'].map((s,i)=>`<a href="#${s}" class="${page===s?'active':''}">${['Roadmap','Basics','Azure','Resources','Flow lab','Builder','Challenges'][i]}</a>`).join('')
 progress();main.className='wrap'
-if(page==='basics')basics()
+if(page==='home')roadmap()
+else if(page==='builder')builder()
+else if(page==='azure')fundamentals()
+else if(page==='basics')basics()
 else if(page==='library')library()
 else if(page==='challenges')quiz()
 else layout()
@@ -43,6 +47,7 @@ main.innerHTML=`<div class="intro between"><div><h1>${btn(l.name+icon('down'),'c
 paint()
 }
 function paint(){
+if(pos===5&&!broken)earn("lab")
 let l=labNow(),s=l.steps[pos],err=broken&&pos===l.at
 $('.map').classList.toggle('returning',pos===5&&index===0);$('#run').innerHTML=icon(playing?'pause':'play')+(playing?'Pause':pos===5||err?'Replay':'Run flow')
 document.querySelectorAll('.node').forEach((n,i)=>{
@@ -67,13 +72,14 @@ function toggle(){if(playing)return stop();if(pos===(broken?labNow().at:5))pos=0
 function cycle(){speed=speed===1?2:speed===2?0.5:1;$('.speed').textContent=speed+'×';if(playing)tick()}
 function fail(){broken=!broken;if(broken){jump(labNow().at)}else jump(pos)}
 function detail(id){
+if(page==='library')earn("library")
 stop();let s=catalog[id]
 openBox(s.name,`<div class="about">${art(s.art)}<b>${s.short}</b></div><p>${s.body}</p><a class="more" href="${s.url}" target="_blank" rel="noopener">Microsoft Learn ${icon('out')}</a><h3>See it in a flow</h3>`+labs.map((l,i)=>l.steps.some(t=>t.id===id||t.body.includes(s.name))?btn(l.name+icon('next'),'visit('+i+', "'+id+'")','row'):'').join(''))
 if(!modal.querySelector('.row'))modal.lastElementChild.remove()
 }
 function visit(i,id){start(i);pos=Math.max(0,labs[i].steps.findIndex(t=>t.id===id||t.body.includes(catalog[id].name)));if($('.lab'))paint()}
 function library(){
-main.innerHTML='<h1>Resource library</h1><p>Explore the services and design patterns behind the flows.</p><details><summary>New to Azure? Start here</summary><p>Azure rents computing, storage and networking capacity. A resource is one provisioned instance, such as a database server. A subscription groups costs and access. Inside it, resource groups keep related resources together. A region is where a regional service runs. Availability zones within a region help supported services survive a datacenter outage.</p><p>With infrastructure as a service (IaaS), you manage a virtual machine’s operating system. With platform as a service (PaaS), a host such as App Service handles that layer. With software as a service (SaaS), you use a finished application. Serverless functions let you focus on a triggered task while the platform manages servers.</p><p>Choose a nearby region that meets data requirements. Check service availability, estimate compute hours, stored data, requests and outbound traffic, then set budget alerts. Alerts warn you about spend without automatically stopping resources. These labs simulate everything locally.</p></details><label>'+icon('search')+'<input type="search" placeholder="Search resources and concepts" aria-label="Search library"></label><section id="results"></section>'
+main.innerHTML='<h1>Resource library</h1><p>Explore the services and design patterns behind the flows.</p><a href="#azure" class="more">Explore Azure fundamentals →</a><label>'+icon('search')+'<input type="search" placeholder="Search resources and concepts" aria-label="Search library"></label><section id="results"></section>'
 let field=$('input')
 field.oninput=()=>{let out='',all=Object.values(catalog)
 for(let cat of new Set(all.map(s=>s.category))){

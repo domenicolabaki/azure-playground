@@ -27,7 +27,7 @@ function firstClick(){
   <div class="journey ${scene===4?'reply':''}">${['Browser','Server','Database'].map((name,i)=>'<div class="'+([0,0,1,2,0][scene]===i?'lit':'')+'">'+art(['laptop','server','db'][i])+'<b>'+name+'</b></div>').join(icon(scene===4?'back':'next'))}</div>
   <div class="receipt"><b>${heading}</b><div>${value}</div></div>
   ${btn(action+icon(scene===4?'reset':'next'),'scene=(scene+1)%5;firstClick()','primary')}
-  <small>Practice shop · No real orders</small></div>
+  </div>
   <article><span class="kicker">STEP ${scene+1} OF 5</span><h2>${title}</h2><p>${body}</p>
   <div class="sceneNav">${story.map((s,i)=>btn(i+1,'scene='+i+';firstClick()',scene===i?'primary':'border',s[0])).join('')}</div>
   ${scene===4?onward('See inside the request'):'<small>Use the blue button in the shop to follow the next step.</small>'}
@@ -36,7 +36,7 @@ function firstClick(){
 }
 const parts=[
  ['https://','Protocol','HTTPS tells the browser to exchange HTTP messages over an encrypted connection. The entire address is a URL, short for Uniform Resource Locator.'],
- ['shop.example','Host','The host names the service to contact. DNS, the Domain Name System, helps find its network address. This example uses a fictional address.'],
+ ['shop.example','Host','The host names the service to contact. DNS, the Domain Name System, helps find its network address.'],
  ['/orders','Path','The path identifies the resource, here the collection of orders. A resource is something the API lets you work with. A method plus a route, like GET /orders, identifies an API operation often called an endpoint.'],
  ['?limit=5','Query','A question mark starts optional instructions in this example. The parameter named limit has the value 5. This API uses it to return at most five orders. Use & to separate more parameters.'],
  ['GET','Method','The method tells the server what you want to do. GET asks to read data. The same path can also accept POST to create an order if the API supports it.'],
@@ -84,7 +84,7 @@ function workbench(){
   ${write?'<label>Quantity<input id="qty" type="number" min="1" max="99" value="3"></label>':''}
   <label>Simulation<select id="issue">${Object.entries(problems).map(([k,v])=>'<option value="'+k+'" '+(k===issue?'selected':'')+'>'+v+'</option>').join('')}</select></label>
   <pre id="request"></pre>${btn('Send request'+icon('next'),'sendOrder()','primary')}
-  <small>Simulated in this tab. No network calls.</small></article>
+  </article>
   <article><h2>Server response</h2><div id="reply" aria-live="polite"><p>Send a request to see the status code and any data returned.</p></div>
   <hr><div class="between"><h3>Saved orders</h3>${btn(icon('reset')+'Reset','resetOrders();workbench()','more')}</div><div id="saved"></div></article></div>
   <details><summary>Why can’t I use any method on any address?</summary><p>The API designer decides the rules. In this shop, POST /orders creates an order, while PATCH /orders/1 edits one. A form can send either request. The label on a button doesn’t determine the HTTP method. APIs can also exchange files, form fields or plain text.</p></details>
@@ -117,7 +117,7 @@ function sendOrder(){
   if(code===405)headers='Allow: '+(method==='POST'?'GET':'OPTIONS')
   if(code===429)headers='Retry-After: 60'
   if(result||method==='HEAD'&&code===200)headers+='\nContent-Type: application/json'
-  $('#reply').innerHTML='<p class="'+(code>=400?'bad':'good')+'"><b>'+code+'</b> '+meanings[code]+'</p><pre></pre>'+(code>=400?'<p>'+(issue?'Switch the simulation to Normal request to clear this forced error.':code===400?'Enter a whole quantity from 1 to 99.':'Choose another ID or use POST.')+'</p>':'')
+  $('#reply').innerHTML='<p class="'+(code>=400?'bad':'good')+'"><b>'+code+'</b> '+meanings[code]+'</p><pre></pre>'+(code>=400?'<p>'+(issue?'Choose Normal request to try again.':code===400?'Enter a whole quantity from 1 to 99.':'Choose another ID or use POST.')+'</p>':'')
   $('#reply pre').textContent=(headers.trim()+'\n'+(result?JSON.stringify(result,null,2):'(no response body)')).trim()
   showOrders()
   if(innerWidth<861)$('#reply').scrollIntoView({block:'center'})
@@ -135,9 +135,10 @@ function practice(){
   $('#lesson').innerHTML='<article class="practice"><span class="kicker">QUESTION '+(task+1)+' OF '+checks.length+'</span><h2>'+q+'</h2>'+choices.map(t=>'<button class="option border">'+t+'</button>').join('')+'<div aria-live="polite" id="feedback"></div></article>'
   document.querySelectorAll('.option').forEach((b,i)=>b.onclick=()=>{
     const ok=i===correct
+    if(ok&&task===checks.length-1)earn("basics")
     document.querySelectorAll('.option').forEach(x=>x.className='option border')
     b.classList.add(ok?'good':'bad')
-    $('#feedback').innerHTML='<p><b>'+(ok?'Correct. ':'Try again. ')+'</b>'+why+'</p>'+(ok?(task<checks.length-1?onward('Next question','task++;practice()'):onward('Follow a request through Azure','task=0;start(0)')):'')
+    $('#feedback').innerHTML='<p><b>'+(ok?'Correct. ':'Try again. ')+'</b>'+why+'</p>'+(ok?(task<checks.length-1?onward('Next question','task++;practice()'):onward('Meet Azure','task=0;location.hash="azure"')):'')
   })
 }
 const simple=[
