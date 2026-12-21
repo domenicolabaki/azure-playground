@@ -307,3 +307,102 @@ body:not(.onMap) main{padding-top:20px}
 }
 .isle b small{display:block;font-size:12px;white-space:nowrap}
 @media(max-width:760px){.isle b small{font-size:10px}.workspace:has(.report p) .report{order:3}.workspace:has(.log) .report{order:-1}.workspace .report:has(.hintText){order:-1}}
+/* Lesson path */
+.onMap main{display:block;width:min(1080px,94%);padding:32px 0 90px}
+.expedition{display:grid;grid-template-columns:minmax(330px,36%) 1fr;gap:6%;align-items:start}
+.mapPanel{position:sticky;top:32px;padding:12px 0}
+.mapPanel h1{margin:32px 0 18px;font-size:clamp(30px,3.1vw,42px)}
+.mapPanel .brand{display:flex;gap:9px;align-items:center;font-size:19px}
+.xp{color:#975210;background:#fff0c8;padding:7px 12px;border-radius:12px;font-weight:750}
+.progressLine{background:#dae4f5;height:14px;border-radius:30px;overflow:hidden}
+.progressLine i{height:100%;display:block;background:#18a684;border-radius:30px;box-shadow:inset 0 -4px #008866}
+.counters{margin-top:8px;color:var(--muted);font-weight:600;font-size:14px}
+.counters button{color:var(--blue);gap:3px}
+.resumeCard{border-radius:20px;background:white;border:1px solid #dae2ef;margin:24px 0 16px;padding:24px;box-shadow:0 4px #dce5f2}
+.resumeCard h2{margin-top:9px}
+.resumeCard p{font-size:15px}
+.resumeCard .primary{margin-top:20px;width:100%;box-shadow:0 4px #113eae}
+.mapActions,.medals{display:flex;gap:12px}
+.mapActions>*{flex:1;font-weight:600;font-size:14px}
+.medals{margin-top:26px;gap:4px}
+.medals button{min-width:0;flex:1;color:var(--blue)}
+.medals svg{width:100%}
+.medals button:not(.won),.prize:not(.won)>svg:first-child,.badgeRow:not(.won)>svg:first-child{filter:grayscale(1);opacity:.45}
+.medals button:hover{filter:none;opacity:1;transform:translateY(-4px)}
+.badgeRow svg:first-child{width:42px;flex:none;margin:0}
+.unit{scroll-margin:18px;border-radius:25px;background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 12%,#f5fdff),#ecf7ff);margin-bottom:28px;overflow:hidden}
+.unitTitle{display:flex;align-items:center;justify-content:space-between;background:var(--tint);padding:16px 26px;color:white;border-radius:24px;box-shadow:inset 0 -5px #0002}
+.unitTitle span{font-size:12px;font-weight:bold;letter-spacing:1.3px}
+.unitTitle h2{margin:2px 0 5px}
+.unitTitle button{background:#ffffff25;border-radius:14px;padding:6px 12px;font-size:16px}
+.unitTitle button:hover{color:white;background:#ffffff45}
+.unitTitle svg{width:30px}
+.winding{position:relative;isolation:isolate}
+.winding>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;z-index:-1}
+.winding>svg path{vector-effect:non-scaling-stroke;stroke-linecap:round}
+.waypoint{position:absolute;transform:translate(-50%,-50%);width:94px;height:90px}
+.pad{display:grid;position:relative;place-items:center;width:94px;height:78px;background:white;border-radius:50%;border:3px solid #b3ceed;box-shadow:0 8px #82a9d5,0 13px #507cb0,0 19px 12px #20468627;transition:transform .18s}
+.pad .art{position:absolute;width:72px;bottom:6px}
+.pad i{position:absolute;left:-9px;top:-6px;width:27px;line-height:27px;text-align:center;border-radius:50%;background:#36527b;color:white;font-style:normal;font-size:13px;font-weight:750}
+.caption{position:absolute;left:calc(100% + 17px);width:min(160px,13vw);font-size:16px;line-height:1.25}
+.labelLeft .caption{left:auto;right:calc(100% + 17px);text-align:right}
+.caption small{font-size:13px;font-weight:600;margin-top:5px}
+.complete .pad{background:#d0fcea;border-color:#0da681;box-shadow:0 8px #0da681,0 13px #06775f}
+.complete .pad i{background:#05745b}
+.recommended .pad{background:#fff5c6;border-color:#ffa920;box-shadow:0 8px #ffb129,0 13px #cd7411,0 0 0 10px #ffca3a40}
+.recommended .pad i{background:#a55107}
+.recommended small{color:#994607}
+.waypoint:hover .pad,.waypoint:focus-visible .pad{transform:translateY(-7px) rotate(-5deg)}
+.waypoint:active .pad{transform:translateY(4px)}
+.buddy{position:absolute;left:6%;top:41px;width:21%;animation:floaty 4s ease-in-out infinite}
+.buddy.flip{top:255px;left:73%}
+.buddy.flip .bot{transform:scaleX(-1)}
+@keyframes floaty{50%{transform:translateY(-8px)}}
+.puff{position:absolute;width:72px;height:23px;background:#fff;border-radius:40px;left:78%;top:34%;opacity:.83;z-index:-1}
+.puff:before,.puff:after{content:'';position:absolute;bottom:2px;left:12%;width:32px;height:32px;border-radius:50%;background:inherit}
+.puff:after{width:43px;height:43px;left:35%}
+.puff.second{top:80%;left:6%;transform:scale(.8)}
+.prize{width:calc(100% - 44px);margin:0 22px 22px;background:white;padding:12px 16px;border-radius:16px;text-align:left;justify-content:start;gap:14px;color:var(--tint);font-size:16px;box-shadow:0 4px #12479718}
+.prize svg:first-child{width:44px}
+.prize svg:last-child{margin-left:auto}
+.prize.won{background:#fff6cd}
+#trail{overflow-y:auto}
+.pathTrail{gap:12px}
+.pathTrail:before{top:61px;bottom:75px}
+.pathTrail a{font-size:12px;line-height:1.3}
+.pathTrail>b{padding-left:7px;font-size:14px}
+.miniLesson{margin-top:22px}
+.miniLesson .more,.miniLesson .primary{margin-top:20px}
+#reward:not([hidden]){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#122e54;color:white;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;z-index:20;box-shadow:0 10px 30px #17377733;width:max-content;max-width:94vw;font-size:14px;animation:celebrate .4s ease-out}
+#reward strong{color:#ffdf6f;white-space:nowrap}
+#reward a{color:#99ecff}
+@keyframes celebrate{from{transform:translate(-50%,30px) scale(.9);opacity:0}}
+@media(max-width:900px){
+.expedition{gap:4%;grid-template-columns:310px 1fr}
+.pad,.waypoint{width:76px}.pad{height:65px}.pad .art{width:62px}
+.caption{font-size:14px;left:calc(100% + 10px)}
+.labelLeft .caption{right:calc(100% + 10px)}
+}
+@media(max-width:760px){
+.expedition{display:block}.onMap main{max-width:550px;padding:8px 0 42px}
+.mapPanel{position:static;padding:8px 2px 18px}.mapPanel h1{margin:14px 0 10px;font-size:28px}
+.mapPanel .brand{font-size:17px}.resumeCard{padding:12px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;margin:12px 0}
+.resumeCard h2{font-size:18px;margin:0}.resumeCard .kicker{font-size:10px}
+.resumeCard .primary{grid-column:2;grid-row:1/3;font-size:13px;min-width:0;padding:0 10px;margin:0;height:37px}
+.medals,.resumeCard p{display:none}
+.mapActions>*{height:36px;font-size:13px}.unitTitle{padding:12px 18px}.unitTitle h2{font-size:21px}
+.caption{font-size:13px;width:min(30vw,140px);overflow-wrap:anywhere}.caption small{font-size:11px}
+.pad,.waypoint{width:65px}.pad{height:55px}.pad .art{width:53px}.pad i{width:22px;line-height:22px;font-size:11px}
+.puff{transform:scale(.7)}.buddy{left:3%;width:23%}.buddy.flip{left:74%}
+#reward:not([hidden]){padding:12px;font-size:12px;gap:9px}
+}
+@media(prefers-reduced-motion:reduce){.buddy,#reward:not([hidden]){animation:none}}
+.spark{position:fixed;bottom:45px;left:50%;width:8px;height:13px;border-radius:3px;z-index:19;pointer-events:none}
+.buddy.flip{left:5%;top:42px}
+.jumpMap{display:none}
+.pathTrail a:last-child{background:#edf3fc}
+@media(max-width:760px){
+.jumpMap{display:flex;position:sticky;z-index:2;top:8px;margin-left:auto;margin-bottom:-36px;transform:translate(-8px,0);height:36px;padding:0 11px;background:white;border-radius:18px;box-shadow:0 3px 12px #10386630;color:#174eaf;font-size:12px;visibility:hidden}
+.hasScrolled .jumpMap{visibility:visible}
+.unit{scroll-margin:50px}
+}

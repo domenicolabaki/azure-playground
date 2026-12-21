@@ -10,23 +10,28 @@ modal.scrollTop=0
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
 function choose(){
 stop()
-openBox('Choose a flow',labs.map((l,i)=>btn('<strong>0'+(i+1)+'</strong><div><b>'+l.name+'</b><small>'+l.desc+'</small></div>'+icon(done.includes(i)?'check':'next'),'start('+i+')','row')).join(''))
+openBox('Choose a flow',labs.map((l,i)=>btn('<strong>0'+(i+1)+'</strong><div><b>'+l.name+'</b><small>'+l.desc+'</small></div>'+icon(achievements['flow'+i]?'check':'next'),'start('+i+')','row')).join(''))
 }
-function start(i){
-modal.close();stop();index=i;pos=0;broken=false;main.className='wrap'
-let dest='lab'
-if(page===dest)render()
-else location.hash=dest
+function start(i,step=0){
+ modal.close();stop()
+ history.pushState(null,'','#lab/'+(i+1))
+ render()
+ if(step)jump(step)
 }
 function render(){
-halt();main.onpointerdown=null
+halt();main.onpointerdown=null;$('#reward').hidden=true
 clearTimeout(timer);playing=false;modal.close()
 page=location.hash.slice(1)
 if(page==='challenges'){history.replaceState(null,'','#builder');page='builder'}
 if(/^builder(\/([1-9]|1[0-2]))?$/.test(page)){
  mission=Number(page.split('/')[1]||1)-1;page='builder'
 }
-if(!['home','basics','azure','library','lab','builder'].includes(page))page='home'
+const [base,num]=page.split('/')
+if(base==='basics'){chapter=+num>=1&&+num<=4&&Number.isInteger(+num)?num-1:0;page=base;scene=0;partIndex=0;task=0}
+if(base==='azure'){topic=+num>=1&&+num<=4&&Number.isInteger(+num)?num-1:0;choice=0;page=base}
+if(base==='lab'){index=+num>=1&&+num<=6&&Number.isInteger(+num)?num-1:0;pos=0;broken=false;page=base}
+if(base==='resource'&&journey.some(s=>s.url===page))page=base
+if(!['home','basics','azure','library','resource','lab','builder'].includes(page))page='home'
 main.className='wrap'
 drawTrail()
 if(page==='home')roadmap()
@@ -34,6 +39,7 @@ else if(page==='builder')builder()
 else if(page==='azure')fundamentals()
 else if(page==='basics')basics()
 else if(page==='library')library()
+else if(page==='resource')resourceLesson()
 
 else layout()
 scrollTo(0,0)
@@ -47,7 +53,7 @@ main.innerHTML=`<div class="intro between"><div><h1>${btn(l.name+icon('down'),'c
 paint()
 }
 function paint(){
-if(pos===5&&!broken)earn("lab")
+if(!broken){visitedSteps[index].add(pos);if(visitedSteps[index].size===6)earn('flow'+index)}
 let l=labNow(),s=l.steps[pos],err=broken&&pos===l.at
 $('.map').classList.toggle('returning',pos===5&&index===0);$('#run').innerHTML=icon(playing?'pause':'play')+(playing?'Pause':pos===5||err?'Replay':'Run flow')
 document.querySelectorAll('.node').forEach((n,i)=>{
@@ -72,12 +78,12 @@ function toggle(){if(playing)return stop();if(pos===(broken?labNow().at:5))pos=0
 function cycle(){speed=speed===1?2:speed===2?0.5:1;$('.speed').textContent=speed+'×';if(playing)tick()}
 function fail(){broken=!broken;if(broken){jump(labNow().at)}else jump(pos)}
 function detail(id){
-if(page==='library')earn("library")
+if(page==='library'){location.hash='resource/'+id;return}
 stop();let s=catalog[id]
 openBox(s.name,`<div class="about">${art(s.art)}<b>${s.short}</b></div><p>${s.body}</p><a class="more" href="${s.url}" target="_blank" rel="noopener">Microsoft Learn ${icon('out')}</a><h3>See it in a flow</h3>`+labs.map((l,i)=>l.steps.some(t=>t.id===id||t.body.includes(s.name))?btn(l.name+icon('next'),'visit('+i+', "'+id+'")','row'):'').join(''))
 if(!modal.querySelector('.row'))modal.lastElementChild.remove()
 }
-function visit(i,id){start(i);pos=Math.max(0,labs[i].steps.findIndex(t=>t.id===id||t.body.includes(catalog[id].name)));if($('.lab'))paint()}
+function visit(i,id){start(i,Math.max(0,labs[i].steps.findIndex(t=>t.id===id||t.body.includes(catalog[id].name))))}
 function library(){
 main.innerHTML='<h1>Resource library</h1><p>Explore the services and design patterns behind the flows.</p><a href="#azure" class="more">Explore Azure fundamentals →</a><label>'+icon('search')+'<input type="search" placeholder="Search resources and concepts" aria-label="Search library"></label><section id="results"></section>'
 let field=$('input')
@@ -88,6 +94,7 @@ if(hits.length)out+='<h2>'+cat+'</h2><div class="grid">'+hits.map(s=>btn(art(s.a
 }
 $('#results').innerHTML=out||'<p>No matches. Try “queue” or “network”.</p>'};field.oninput()
 }
+history.scrollRestoration='manual'
 window.onhashchange=render
 document.addEventListener('toggle',e=>{if(e.target.matches('.deep')&&e.target.open&&playing){clearTimeout(timer);playing=false;$('#run').innerHTML=icon('play')+'Run flow'}},true)
 window.onkeydown=e=>{if(!modal.open&&page==='lab'){if(e.key==='ArrowRight')jump(pos+1);if(e.key==='ArrowLeft')jump(pos-1);if(e.key==='Escape')main.classList.remove('wide')}}

@@ -14,6 +14,7 @@ const story=[
 ]
 function basics(n=chapter){
   chapter=n
+  history.replaceState(null,'','#basics/'+(n+1));drawTrail()
   main.innerHTML='<h1>Web basics</h1><p>Start with a click. See how a browser gets data, then send your own practice requests.</p><div class="lessonTabs">'+lessons.map((l,i)=>btn('<span>'+(i+1)+'</span>'+l,'basics('+i+')',n===i?'chosen':'')).join('')+'</div><section id="lesson"></section>'
   ;[firstClick,inspectMessage,workbench,practice][n]()
   scrollTo(0,0)
@@ -22,6 +23,7 @@ function onward(label='Continue',action='basics(chapter+1)'){
   return '<div class="continue">'+btn(label+icon('next'),action,'primary')+'</div>'
 }
 function firstClick(){
+  if(scene===4)earn("web0")
   let [title,body,action,heading,value]=story[scene]
   $('#lesson').innerHTML=`<div class="pair"><div class="demo">
   <div class="journey ${scene===4?'reply':''}">${['Browser','Server','Database'].map((name,i)=>'<div class="'+([0,0,1,2,0][scene]===i?'lit':'')+'">'+art(['laptop','server','db'][i])+'<b>'+name+'</b></div>').join(icon(scene===4?'back':'next'))}</div>
@@ -46,6 +48,7 @@ const parts=[
  ['[{"id":1,"item":"Notebook","quantity":2}]','Response body','The body carries data. JSON (JavaScript Object Notation) is a text format. Square brackets hold a list. Braces hold an object with named fields. Here item is text and quantity is a number. This GET sends no body. A POST often sends a body with new values.']
 ]
 function inspectMessage(){
+  seenParts.add(partIndex);if(seenParts.size===parts.length)earn("web1")
   const token=i=>btn(parts[i][0],'partIndex='+i+';inspectMessage();if(innerWidth<861)document.querySelector(\"#lesson article:last-child\").scrollIntoView()',partIndex===i?'picked':'')
   $('#lesson').innerHTML=`<div class="pair"><article class="message"><h2>Read an HTTP exchange</h2><p>Select any part of these simplified messages to see what it means.</p>
   <h3>Address</h3><div>${[0,1,2,3].map(token).join('')}</div>
@@ -113,6 +116,7 @@ function sendOrder(){
     else if(method==='DELETE'){orders=orders.filter(x=>x!==o);code=204}
     else {code=200;if(data)Object.assign(o,data);if(method!=='HEAD')result=o}
   }
+  if(code<300)earn('web2')
   if(code===401)headers='WWW-Authenticate: Bearer'
   if(code===405)headers='Allow: '+(method==='POST'?'GET':'OPTIONS')
   if(code===429)headers='Retry-After: 60'
@@ -138,7 +142,7 @@ function practice(){
     if(ok&&task===checks.length-1)earn("basics")
     document.querySelectorAll('.option').forEach(x=>x.className='option border')
     b.classList.add(ok?'good':'bad')
-    $('#feedback').innerHTML='<p><b>'+(ok?'Correct. ':'Try again. ')+'</b>'+why+'</p>'+(ok?(task<checks.length-1?onward('Next question','task++;practice()'):onward('Meet Azure','task=0;location.hash="azure"')):'')
+    $('#feedback').innerHTML='<p><b>'+(ok?'Correct. ':'Try again. ')+'</b>'+why+'</p>'+(ok?(task<checks.length-1?onward('Next question','task++;practice()'):onward('Meet Azure','task=0;location.hash="azure/1"')):'')
   })
 }
 const simple=[
