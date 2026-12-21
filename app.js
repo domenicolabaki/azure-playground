@@ -3,7 +3,7 @@ let index=0,pos=0,playing=false,timer,broken=false,page,done=[],speed=1
 try{done=JSON.parse(localStorage.getItem('azureLabProgress'))||[]}catch{}
 const labNow=()=>labs[index], btn=(label,action,cls='',aria='')=>`<button class="${cls}" onclick="${action.replaceAll('"','&quot;')}" ${aria?'aria-label="'+aria+'" title="'+aria+'"':''}>${label}</button>`
 function progress(){
-$('#progress').innerHTML=`<i style="--percent:${done.length/6*100}%"></i>${done.length}/6 <span>completed</span>`
+$('#progress').innerHTML=`<i style="--percent:${done.length/6*100}%"></i>${done.length}/6 <span>flows</span>`
 }
 $('#progress').onclick=()=>choose(true)
 function openBox(title,content){
@@ -14,7 +14,7 @@ modal.scrollTop=0
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
 function choose(track=false){
 stop()
-openBox(track?'Your progress':'Choose a flow',(track?'<p>Answer each flow’s challenge correctly to complete it. Progress stays in this browser.</p>':'')+labs.map((l,i)=>btn('<strong>0'+(i+1)+'</strong><div><b>'+l.name+'</b><small>'+l.desc+'</small></div>'+icon(done.includes(i)?'check':'next'),'start('+i+','+track+')','row')).join(''))
+openBox(track?'Your progress':'Choose a flow',(track?'<p>The Basics exercises are for practice. Answer each Azure flow’s challenge correctly to complete it. Progress stays in this browser.</p>':'')+labs.map((l,i)=>btn('<strong>0'+(i+1)+'</strong><div><b>'+l.name+'</b><small>'+l.desc+'</small></div>'+icon(done.includes(i)?'check':'next'),'start('+i+','+track+')','row')).join(''))
 }
 function start(i,quiz=false){
 modal.close();stop();index=i;pos=0;broken=false;main.className='wrap'
@@ -25,10 +25,11 @@ else location.hash=dest
 function render(){
 clearTimeout(timer);playing=false;modal.close()
 page=location.hash.slice(1)
-if(!['lab','library','challenges'].includes(page))page='lab'
-$('nav').innerHTML=['lab','library','challenges'].map((s,i)=>`<a href="#${s}" class="${page===s?'active':''}">${icon(['lab','book','award'][i])}${['Flow lab','Resources','Challenges'][i]}</a>`).join('')
+if(!['basics','lab','library','challenges'].includes(page))page='basics'
+$('nav').innerHTML=['basics','lab','library','challenges'].map((s,i)=>`<a href="#${s}" class="${page===s?'active':''}">${icon(['info','lab','book','award'][i])}${['Basics','Flow lab','Resources','Challenges'][i]}</a>`).join('')
 progress();main.className='wrap'
-if(page==='library')library()
+if(page==='basics')basics()
+else if(page==='library')library()
 else if(page==='challenges')quiz()
 else layout()
 scrollTo(0,0)
@@ -53,7 +54,7 @@ $('#dots').innerHTML=l.steps.map((x,i)=>btn(i<pos?icon('check'):i+1,'jump('+i+')
 document.querySelectorAll('#dots button').forEach((b,i)=>b.disabled=broken&&i>l.at);$('.player>button').disabled=!pos;$('.player>button:nth-child(3)').disabled=pos===5||err
 $('.experiment small').textContent=broken?l.why:'Simulate a failure and see where the flow stops.';$('.fault').innerHTML=broken?'Restore flow':icon('bolt')+l.fault
 $('aside').innerHTML=`<div class="between"><span class="kicker">STEP 0${pos+1} / 06</span>${btn(icon('book'),'detail("'+s.id+'")','square','Open resource guide')}</div>
-<h2>${s.name}</h2><div class="sub">${s.short}</div><hr><h3>${err?l.fault:s.title}</h3><p>${err?l.why:s.body}</p><div class="trace ${err?'bad':''}"><span>›_</span> ${err?'Flow interrupted':s.trace}</div>
+<h2>${s.name}</h2><div class="sub">${s.short}</div><hr><h3>${err?l.fault:s.title}</h3><p>${err?l.why:simple[index][pos]}</p>${err?'':'<details class="deep"><summary>How it works in Azure</summary><p>'+s.body+'</p></details>'}<div class="trace ${err?'bad':''}"><span>›_</span> ${err?'Flow interrupted':s.trace}</div>
 ${btn('Explore '+s.name+icon('next'),'detail("'+s.id+'")','more')}
 <div class="foot">${btn((err?'Fix and retry':pos===5?'Take challenge':'Next step')+icon('next'),err?'fail()':pos===5?'location.hash="challenges"':'jump(pos+1)','primary')}</div>`
 }
@@ -61,7 +62,7 @@ function expandMap(){main.classList.toggle('wide');$('.tools button').setAttribu
 function stop(){clearTimeout(timer);playing=false;if($('.lab'))paint()}
 function jump(i){if(i<0||i>5)return;pos=Math.min(i,broken?labNow().at:5);stop()}
 function reset(){broken=false;jump(0)}
-function tick(){clearTimeout(timer);let end=broken?labNow().at:5;playing=pos<end;paint();if(playing)timer=setTimeout(()=>{pos++;tick()},5200/speed)}
+function tick(){clearTimeout(timer);let end=broken?labNow().at:5;playing=pos<end;paint();if(playing)timer=setTimeout(()=>{pos++;tick()},9500/speed)}
 function toggle(){if(playing)return stop();if(pos===(broken?labNow().at:5))pos=0;tick()}
 function cycle(){speed=speed===1?2:speed===2?0.5:1;$('.speed').textContent=speed+'×';if(playing)tick()}
 function fail(){broken=!broken;if(broken){jump(labNow().at)}else jump(pos)}
@@ -92,5 +93,6 @@ if(ok&&!done.includes(index)){done.push(index);try{localStorage.setItem('azureLa
 $('#feedback').innerHTML='<p><b>'+(ok?'Correct. ':'Try again. ')+'</b>'+l.reason+'</p>'+(ok?done.length===6?'<b>All six flows completed!</b>':btn('Next challenge'+icon('next'),'start('+labs.findIndex((x,j)=>!done.includes(j))+',true)','primary'):'')
 }
 window.onhashchange=render
+document.addEventListener('toggle',e=>{if(e.target.matches('.deep')&&e.target.open&&playing){clearTimeout(timer);playing=false;$('#run').innerHTML=icon('play')+'Run flow'}},true)
 window.onkeydown=e=>{if(!modal.open&&page==='lab'){if(e.key==='ArrowRight')jump(pos+1);if(e.key==='ArrowLeft')jump(pos-1);if(e.key==='Escape')main.classList.remove('wide')}}
 render()

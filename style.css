@@ -125,3 +125,41 @@ header .wrap{height:auto;flex-wrap:wrap;padding-top:15px}nav{order:3;width:100%;
 details{margin:22px 0;max-width:74ch}
 summary{cursor:pointer;font-weight:600;color:var(--blue)}
 .tools .kicker:hover{color:var(--blue)}
+nav{margin:0;gap:clamp(14px,2.2vw,35px)}
+.lessonTabs,.methods,.sceneNav,.journey,.continue{display:flex;align-items:center;gap:12px}
+.lessonTabs{margin:28px 0 20px;border-bottom:1px solid var(--line);gap:24px}
+.lessonTabs button{padding:10px 4px 14px;color:var(--muted);border-bottom:3px solid transparent}
+.lessonTabs span{background:#e6ecf6;border-radius:50%;width:26px;line-height:26px;flex:none}
+.lessonTabs .chosen{color:var(--blue);border-color:var(--blue)}
+.chosen span,.methods .chosen{background:var(--blue);color:white}
+.pair{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+.pair>*{min-width:0}
+#lesson h2{margin:12px 0}
+#lesson p{line-height:1.65}
+.demo{background:radial-gradient(#d1dcec .9px,transparent 1px) center / 18px 18px,#fcfdff;border:1px solid var(--line);border-radius:16px;padding:34px 5%;text-align:center}
+.journey{justify-content:space-around}
+.journey div{display:grid;justify-items:center;padding:10px;border-radius:14px;font-size:14px;min-width:0}
+.journey>svg{color:var(--blue);flex:none;width:32px;height:32px}
+.lit{background:var(--pale);outline:2px solid var(--blue);color:var(--blue)}
+.receipt{margin:30px auto 18px;background:white;max-width:325px;padding:16px;display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.demo small,.builder small{margin-top:12px}
+.sceneNav{margin:26px 0 18px}
+.sceneNav button{min-width:0;width:36px;height:36px;padding:0}
+.continue{margin-top:24px}
+.message h3{margin:20px 0 6px;font-size:15px}
+.message button,.message>div,pre{font:14px/1.65 Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap;text-align:left}
+.message button{max-width:100%;display:inline-block;color:#154abf;background:var(--pale);padding:4px 6px;margin:2px;border-radius:5px}
+.message .picked,.message button:hover{background:var(--blue);color:white}
+.methods{margin:0 0 18px;flex-wrap:wrap;gap:7px}
+.methods button{height:auto;flex:1;padding:10px;display:block;border-radius:9px}
+.methods small{font-size:13px;color:inherit}
+.builder label{margin:12px 0;max-width:none;padding:8px 12px;font-size:14px;justify-content:space-between}
+select,.builder input{font:inherit;color:inherit;background:var(--pale);border:0;border-radius:5px;padding:7px;width:60%}
+pre{background:#f1f5fc;padding:14px;border-radius:10px}
+#saved div{padding:12px 0;border-bottom:1px solid var(--line)}
+#reply p{padding:12px;border-radius:10px}
+.practice{max-width:750px;margin:auto}
+.deep{margin:12px 0 0;font-size:14px}
+@media(max-width:1000px){nav a{font-size:14px;gap:4px}nav svg{display:none}.pair{grid-template-columns:1fr 1fr}.journey{gap:2px}}
+@media(max-width:860px){.pair{grid-template-columns:1fr}.lessonTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0}.lessonTabs button{justify-content:start;font-size:13px;text-align:left;padding:6px 0;gap:6px}.demo{padding:22px 12px}.journey div{font-size:12px;padding:6px}.journey>svg{width:20px}.receipt{font-size:13px}.methods button{font-size:13px;padding:7px}.message button,pre{font-size:12px}nav{gap:4px}nav a{font-size:13px}}
+.lessonTabs span{text-align:center}
