@@ -19,6 +19,7 @@ function start(i,step=0){
  if(step)jump(step)
 }
 function render(){
+document.body.classList.remove("studying");activityState=null
 halt();main.onpointerdown=null;$('#reward').hidden=true
 clearTimeout(timer);playing=false;modal.close()
 page=location.hash.slice(1)
@@ -36,11 +37,8 @@ main.className='wrap'
 drawTrail()
 if(page==='home')roadmap()
 else if(page==='builder')builder()
-else if(page==='azure')fundamentals()
-else if(page==='basics')basics()
+else if(['azure','basics','resource'].includes(page))openLesson()
 else if(page==='library')library()
-else if(page==='resource')resourceLesson()
-
 else layout()
 scrollTo(0,0)
 }
@@ -53,7 +51,7 @@ main.innerHTML=`<div class="intro between"><div><h1>${btn(l.name+icon('down'),'c
 paint()
 }
 function paint(){
-if(!broken){visitedSteps[index].add(pos);if(visitedSteps[index].size===6)earn('flow'+index)}
+if(!broken)visitedSteps[index].add(pos)
 let l=labNow(),s=l.steps[pos],err=broken&&pos===l.at
 $('.map').classList.toggle('returning',pos===5&&index===0);$('#run').innerHTML=icon(playing?'pause':'play')+(playing?'Pause':pos===5||err?'Replay':'Run flow')
 document.querySelectorAll('.node').forEach((n,i)=>{
@@ -67,7 +65,7 @@ $('.experiment small').textContent=broken?l.why:'Simulate a failure and see wher
 $('aside').innerHTML=`<div class="between"><span class="kicker">STEP 0${pos+1} / 06</span>${btn(icon('book'),'detail("'+s.id+'")','square','Open resource guide')}</div>
 <h2>${s.name}</h2><div class="sub">${s.short}</div><hr><h3>${err?l.fault:s.title}</h3><p>${err?l.why:simple[index][pos]}</p>${err?'':'<details class="deep"><summary>How it works in Azure</summary><p>'+s.body+'</p></details>'}<div class="trace ${err?'bad':''}"><span>›_</span> ${err?'Flow interrupted':s.trace}</div>
 ${btn('Explore '+s.name+icon('next'),'detail("'+s.id+'")','more')}
-<div class="foot">${btn((err?'Fix and retry':pos===5?'Build a solution':'Next step')+icon('next'),err?'fail()':pos===5?'switchBuild('+[1,4,6,8,9,5][index]+')':'jump(pos+1)','primary')}</div>`
+<div class="foot">${btn((err?'Fix and retry':pos===5?'Practice this flow':'Next step')+icon('next'),err?'fail()':pos===5?'openLesson()':'jump(pos+1)','primary')}</div>`
 }
 function expandMap(){main.classList.toggle('wide');$('.tools button').setAttribute('aria-pressed',main.classList.contains('wide'))}
 function stop(){clearTimeout(timer);playing=false;if($('.lab'))paint()}
@@ -97,5 +95,5 @@ $('#results').innerHTML=out||'<p>No matches. Try “queue” or “network”.</
 history.scrollRestoration='manual'
 window.onhashchange=render
 document.addEventListener('toggle',e=>{if(e.target.matches('.deep')&&e.target.open&&playing){clearTimeout(timer);playing=false;$('#run').innerHTML=icon('play')+'Run flow'}},true)
-window.onkeydown=e=>{if(!modal.open&&page==='lab'){if(e.key==='ArrowRight')jump(pos+1);if(e.key==='ArrowLeft')jump(pos-1);if(e.key==='Escape')main.classList.remove('wide')}}
+window.onkeydown=e=>{if(!modal.open&&page==='lab'&&$('.lab')){if(e.key==='ArrowRight')jump(pos+1);if(e.key==='ArrowLeft')jump(pos-1);if(e.key==='Escape')main.classList.remove('wide')}}
 render()

@@ -100,21 +100,29 @@ function evaluateBuild(){
  if(spare.length)return fail(resName(spare[0])+' is unused. Every required action already has a path.',spare[0],null,'Remove the disconnected resource.')
  return steps.concat({ok:true,msg:m.result})
 }
+const reviewBlanks=[
+ ['Check booking ownership on the __, where visitors cannot change the rules.','backend|server|backend api','The server checks ownership before reading a booking, even when someone edits the request.'],
+ ['The shop accepts a job before the PDF is ready. Return HTTP __ Accepted.','202','The job is in line. The customer can check its status later.'],
+ ['A write timed out. Before trying again, __ the current value from the carrier.','read|check|verify|fetch|retrieve','The first write may already have succeeded. Verify the result to avoid duplicate changes.'],
+ ['Give storage an internal IP with a private __.','endpoint','The endpoint provides the address. DNS finds it and the data role grants access.'],
+ ['Use the four-letter abbreviation for OpenID Connect. The runner signs in with __.','oidc','The runner exchanges identity proof for temporary access.'],
+ ['Prevent previews from triggering new previews. Filter events by the source __.','path|folder|prefix|directory','Only uploads in the original folder should trigger a new thumbnail.']
+]
 function reviewQuestion(){
  const q=scenario().quiz
  if(q===undefined)return ''
- const l=labs[q]
- return '<details class="review" '+(done.includes(q)?'':'open')+'><summary>'+(done.includes(q)?'✓ ':'')+'Design check</summary><h3>'+(q===0?'Where should you check that the traveler owns the booking?':q===1?'Why return 202 before the PDF is ready?':l.question)+'</h3>'+l.options.map((v,i)=>btn(v,'reviewAnswer('+i+')','option border')).join('')+'<div id="reviewAnswer" aria-live="polite"></div></details>'
+ return `<details class="review" ${done.includes(q)?'':'open'}><summary>${done.includes(q)?'✓ ':''}Design check</summary><form onsubmit="event.preventDefault();reviewAnswer(this)"><label>${reviewBlanks[q][0].replace('__','<input required autocomplete="off" aria-label="Missing term" placeholder="Type here">')}</label><button class="primary">Check answer</button></form><div id="reviewAnswer" aria-live="polite"></div></details>`
 }
-function reviewAnswer(i){
- const q=scenario().quiz,l=labs[q],ok=i===l.correct
- document.querySelectorAll('.review button').forEach((b,j)=>b.className='option border '+(i===j?ok?'good':'bad':''))
+function reviewAnswer(form){
+ const q=scenario().quiz,[prompt,words,why]=reviewBlanks[q],answers=words.split('|')
+ const ok=answers.includes(form.querySelector('input').value.toLowerCase().trim())
  if(ok){
   if(!done.includes(q))done.push(q)
   try{localStorage.setItem('azureLabProgress',JSON.stringify(done))}catch{}
   $('.review summary').textContent='✓ Design check'
  }
- $('#reviewAnswer').innerHTML='<p><b>'+(ok?'Correct. ':'Try again. ')+'</b>'+(q===0?'The backend checks ownership before it reads any booking, even if someone changes the request.':l.reason)+'</p>'
+ $('#reviewAnswer').textContent=ok?'Correct. '+why:'Try again. '+why+' The missing term begins with '+answers[0][0].toUpperCase()+'.'
+ $('#reviewAnswer').className=ok?'good':'bad'
 }
 function simulateBuild(){
  halt()

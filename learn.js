@@ -25,25 +25,6 @@ const concepts=[
 ]
 let achievements={}
 try{achievements=JSON.parse(localStorage.getItem('azureJourney'))||{}}catch{}
-function fundamentals(t=topic,c=choice){
- topic=t;choice=c
- history.replaceState(null,'','#azure/'+(t+1));drawTrail()
- const [name,q,list,test,correct]=concepts[t],a=list[c]
- main.innerHTML=`<h1>Meet Azure</h1><p>Azure lets you rent computing power, storage and networking. Explore the choices behind a booking website.</p>
- <div class="lessonTabs">${concepts.map(([name],i)=>btn('<span>'+(achievements['topic'+i]?'✓':i+1)+'</span>'+name,'fundamentals('+i+',0)',i===t?'chosen':'')).join('')}</div>
- <h2>${q}</h2>
- <div class="concepts">${list.map(([title,sub],i)=>btn(art([['box','flow','db'],['server','braces','laptop','bolt'],['globe','server','flow'],['server','box','globe','chart']][t][i])+'<div>'+title+'<small>'+sub+'</small></div>','fundamentals('+t+','+i+')',i===c?'chosen':'')).join('')}</div>
- <div class="pair"><article aria-live="polite"><h2>${a[0]}</h2><p>${a[2]}</p><p class="example">${a[3]}</p>
- ${t===3?`<label class="budget">Hours per day<input type="range" min="1" max="24" value="8" oninput="budget(this.value)"></label><div id="estimate"></div>`:''}</article>
- <article><span class="kicker">QUICK CHECK</span><h3>${test}</h3>${list.map(([label])=>'<button class="option border">'+label+'</button>').join('')}<div id="feedback" aria-live="polite"></div></article></div>`
- if(t===3)budget(8)
- document.querySelectorAll('.option').forEach((b,i)=>b.onclick=()=>{
-  const ok=correct===i
-  b.classList.add(ok?'good':'bad')
-  if(ok){earn('topic'+t);$('.lessonTabs .chosen span').textContent='✓'}
-  $('#feedback').innerHTML='<p>'+(ok?'Correct. '+list[i][2]:list[i][2]+' Try another choice.')+'</p>'+(ok?onward(t===3?'Start resource lessons':'Next topic',t===3?'location.hash="resource/ui"':'fundamentals('+(t+1)+',0);scrollTo(0,0)'):'')
- })
-}
 function budget(h){
  const cost=h*30*.1
  $('#estimate').innerHTML='<b>'+h+' hours × 30 days × $0.10 = $'+cost.toFixed(2)+'</b><small>Example compute rate · $45 alert '+(cost>=45?'triggered. The app keeps running.':'not reached.')+'</small>'

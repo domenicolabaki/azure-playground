@@ -5,7 +5,7 @@ function unit(title,medal,color,entries){
  units.push(u)
 }
 function entry(name,url,key,pic,goal,xp=10){return {name,url,key,pic,goal,xp}}
-unit('Web basics','First connection','#265bde',lessons.map((name,i)=>entry(name,'basics/'+(i+1),i===3?'basics':'web'+i,['laptop','mail','braces','bolt'][i],['Follow an order from the browser to the database and back.','Inspect all nine parts of an HTTP exchange.','Send a successful request to the shop.','Solve six questions about HTTP.'][i])))
+unit('Web basics','First connection','#265bde',lessons.map((name,i)=>entry(name,'basics/'+(i+1),i===3?'basics':'web'+i,['laptop','mail','braces','bolt'][i],['Follow an order from the browser to the database and back.','Inspect all nine parts of an HTTP exchange.','Send a successful request to the shop.','Rebuild a request and match status codes to their meanings.'][i])))
 unit('Meet Azure','Cloud explorer','#087c76',concepts.map(([name,q],i)=>entry(name,'azure/'+(i+1),'topic'+i,['box','server','globe','chart'][i],q)))
 const resourceTasks={
  ui:'Draw clickable buttons and display the user’s orders.',
@@ -147,15 +147,3 @@ function roadmap(){
   requestAnimationFrame(()=>{if(page==='home'&&dest.n>1)$('#stop'+dest.n)?.scrollIntoView({block:'center'})})
  }
 }
-function resourceLesson(){
- const s=activeStop(),id=s.url.split('/')[1],r=catalog[id]
- const options=[id,...Object.keys(catalog).filter(k=>k!==id).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5)
- main.innerHTML=`<h1>${r.name}</h1><p>${r.category}</p><div class="pair miniLesson"><article><div class="about">${art(r.art)}<b>${r.short}</b></div><p>${r.body}</p><a class="more" href="${r.url}" target="_blank" rel="noopener">Microsoft Learn ${icon('out')}</a></article>
- <article><span class="kicker">QUICK CHECK · ${s.xp} XP</span><h2>Which job fits ${r.name}?</h2>${options.map(k=>btn(resourceTasks[k],"checkResource('"+k+"')",'option border')).join('')}<div id="feedback" aria-live="polite"></div></article></div>`
-}
-function checkResource(k){
- const t=activeStop(),ok=t.url==='resource/'+k
- if(ok)earn(t.key)
- $('#feedback').innerHTML=ok?'<p class="good">Correct. '+catalog[k].name+' fits this task.</p><a class="primary" href="#'+journey[t.n+1].url+'">Next lesson '+icon('next')+'</a>':'<p>That job fits '+catalog[k].name+'. Try again.</p>'
-}
-window.addEventListener('scroll',()=>document.body.classList.toggle('hasScrolled',scrollY>320),{passive:true})

@@ -12,18 +12,11 @@ const story=[
  ['The backend reads saved data','A database keeps organized information even after you close the page. The backend checks that the order belongs to you, then looks up the item and quantity. Your browser never needs a database password.','Send the response','Order 1','Notebook × 2'],
  ['The answer comes back','The server sends a response, the reply to the request. It includes 200 OK, which means this request succeeded, and the order data. The browser turns that data into a human-readable line on screen.','Replay the click','Your order','2 × Notebook']
 ]
-function basics(n=chapter){
-  chapter=n
-  history.replaceState(null,'','#basics/'+(n+1));drawTrail()
-  main.innerHTML='<h1>Web basics</h1><p>Start with a click. See how a browser gets data, then send your own practice requests.</p><div class="lessonTabs">'+lessons.map((l,i)=>btn('<span>'+(i+1)+'</span>'+l,'basics('+i+')',n===i?'chosen':'')).join('')+'</div><section id="lesson"></section>'
-  ;[firstClick,inspectMessage,workbench,practice][n]()
-  scrollTo(0,0)
-}
-function onward(label='Continue',action='basics(chapter+1)'){
+function onward(label='Continue',action='nextCard()'){
   return '<div class="continue">'+btn(label+icon('next'),action,'primary')+'</div>'
 }
 function firstClick(){
-  if(scene===4)earn("web0")
+  if(scene===4)ready("The browser has the order. Now match each component to its job.")
   let [title,body,action,heading,value]=story[scene]
   $('#lesson').innerHTML=`<div class="pair"><div class="demo">
   <div class="journey ${scene===4?'reply':''}">${['Browser','Server','Database'].map((name,i)=>'<div class="'+([0,0,1,2,0][scene]===i?'lit':'')+'">'+art(['laptop','server','db'][i])+'<b>'+name+'</b></div>').join(icon(scene===4?'back':'next'))}</div>
@@ -32,7 +25,7 @@ function firstClick(){
   </div>
   <article><span class="kicker">STEP ${scene+1} OF 5</span><h2>${title}</h2><p>${body}</p>
   <div class="sceneNav">${story.map((s,i)=>btn(i+1,'scene='+i+';firstClick()',scene===i?'primary':'border',s[0])).join('')}</div>
-  ${scene===4?onward('See inside the request'):'<small>Use the blue button in the shop to follow the next step.</small>'}
+  ${scene===4?'':'<small>Use the blue button in the shop to follow the next step.</small>'}
   </article></div>
   <details><summary>Where does Azure fit in?</summary><p>The cloud means using computers and services over a network. Azure is Microsoft’s cloud platform. App Service can run the server code, Azure Database for PostgreSQL can store orders, and API Management can check requests before they reach the server. In the Flow lab you’ll see why a real app might add more steps.</p></details>`
 }
@@ -48,14 +41,14 @@ const parts=[
  ['[{"id":1,"item":"Notebook","quantity":2}]','Response body','The body carries data. JSON (JavaScript Object Notation) is a text format. Square brackets hold a list. Braces hold an object with named fields. Here item is text and quantity is a number. This GET sends no body. A POST often sends a body with new values.']
 ]
 function inspectMessage(){
-  seenParts.add(partIndex);if(seenParts.size===parts.length)earn("web1")
+  seenParts.add(partIndex);if(seenParts.size===parts.length)ready("You’ve explored the entire exchange.")
   const token=i=>btn(parts[i][0],'partIndex='+i+';inspectMessage();if(innerWidth<861)document.querySelector(\"#lesson article:last-child\").scrollIntoView()',partIndex===i?'picked':'')
   $('#lesson').innerHTML=`<div class="pair"><article class="message"><h2>Read an HTTP exchange</h2><p>Select any part of these simplified messages to see what it means.</p>
   <h3>Address</h3><div>${[0,1,2,3].map(token).join('')}</div>
   <h3>Browser → Server</h3><div>${token(4)} /orders?limit=5</div><div>${token(5)}</div><div>${token(6)}</div>
   <h3>Server → Browser</h3><div>${token(7)}</div><div>${token(8)}</div></article>
   <article aria-live="polite"><span class="kicker">PART ${partIndex+1} OF 9</span><h2>${parts[partIndex][1]}</h2><p>${parts[partIndex][2]}</p>
-  ${partIndex<8?onward('Next part','partIndex++;inspectMessage();if(innerWidth<861)document.querySelector(".message").scrollIntoView()'):onward('Try a request')}</article></div>`
+  ${seenParts.size<parts.length?onward('Next part','partIndex=parts.findIndex((_,i)=>!seenParts.has(i));inspectMessage()'):''}</article></div>`
 }
 const methods={
  GET:['Read','Look up one order without changing it.'],
@@ -91,7 +84,7 @@ function workbench(){
   <article><h2>Server response</h2><div id="reply" aria-live="polite"><p>Send a request to see the status code and any data returned.</p></div>
   <hr><div class="between"><h3>Saved orders</h3>${btn(icon('reset')+'Reset','resetOrders();workbench()','more')}</div><div id="saved"></div></article></div>
   <details><summary>Why can’t I use any method on any address?</summary><p>The API designer decides the rules. In this shop, POST /orders creates an order, while PATCH /orders/1 edits one. A form can send either request. The label on a button doesn’t determine the HTTP method. APIs can also exchange files, form fields or plain text.</p></details>
-  ${onward('Check your skills')}`
+  `
   $('.builder').oninput=preview
   preview();showOrders()
 }
@@ -116,7 +109,8 @@ function sendOrder(){
     else if(method==='DELETE'){orders=orders.filter(x=>x!==o);code=204}
     else {code=200;if(data)Object.assign(o,data);if(method!=='HEAD')result=o}
   }
-  if(code<300)earn('web2')
+  if(code<300)ready('Request successful. Look at the status code and saved orders.')
+  if(activityState.finished&&code>=400)coach('You already sent a successful request. Now compare the error with the earlier reply.',false)
   if(code===401)headers='WWW-Authenticate: Bearer'
   if(code===405)headers='Allow: '+(method==='POST'?'GET':'OPTIONS')
   if(code===429)headers='Retry-After: 60'
@@ -125,25 +119,6 @@ function sendOrder(){
   $('#reply pre').textContent=(headers.trim()+'\n'+(result?JSON.stringify(result,null,2):'(no response body)')).trim()
   showOrders()
   if(innerWidth<861)$('#reply').scrollIntoView({block:'center'})
-}
-const checks=[
- ['What does a web API define?',['How programs can ask for data or actions','How a button looks','Where your screen is located'],0,'The API describes requests and possible replies. The frontend decides how to display them.'],
- ['Which request reads order 1 without changing it?',['DELETE /orders/1','GET /orders/1','POST /orders'],1,'GET reads the resource at the address you supply.'],
- ['You want a new order with a server-assigned ID. Which request fits?',['PUT /orders/1','GET /orders','POST /orders'],2,'POST to this collection creates an order from the body.'],
- ['Only the quantity should change. Which method fits this shop?',['PATCH','PUT','HEAD'],0,'PATCH accepts a partial edit here. PUT expects all editable fields.'],
- ['You get 401 after your sign-in expires. What should you try?',['Delete the order','Sign in again','Change the quantity'],1,'401 means this request lacks valid credentials. A signed-in user without permission might instead see 403.'],
- ['You deleted order 1. What does GET /orders/1 return now?',['201 Created','200 OK','404 Not Found'],2,'The server received the request, but that order no longer exists.']
-]
-function practice(){
-  const [q,choices,correct,why]=checks[task]
-  $('#lesson').innerHTML='<article class="practice"><span class="kicker">QUESTION '+(task+1)+' OF '+checks.length+'</span><h2>'+q+'</h2>'+choices.map(t=>'<button class="option border">'+t+'</button>').join('')+'<div aria-live="polite" id="feedback"></div></article>'
-  document.querySelectorAll('.option').forEach((b,i)=>b.onclick=()=>{
-    const ok=i===correct
-    if(ok&&task===checks.length-1)earn("basics")
-    document.querySelectorAll('.option').forEach(x=>x.className='option border')
-    b.classList.add(ok?'good':'bad')
-    $('#feedback').innerHTML='<p><b>'+(ok?'Correct. ':'Try again. ')+'</b>'+why+'</p>'+(ok?(task<checks.length-1?onward('Next question','task++;practice()'):onward('Meet Azure','task=0;location.hash="azure/1"')):'')
-  })
 }
 const simple=[
  ['You tap “My orders.” The page asks for your purchases and sends proof of sign-in with the request.','Front Door is the public entrance. It checks incoming traffic for suspicious patterns and sends your request to the right service.','The API gateway is a checkpoint. It checks your sign-in proof and whether you’ve sent too many requests. JWT is one format for that proof.','BFF means backend for frontend. This server code gathers what one screen needs. Here it asks for just five orders. A phone screen might need fewer details than a desktop.','The orders service checks whose purchases you can read. Changing a number in your browser should never give you someone else’s data.','The database finds your orders. The answer travels back through the same services. The browser receives a list and draws it on screen.'],

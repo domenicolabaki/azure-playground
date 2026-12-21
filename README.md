@@ -12,11 +12,11 @@ Learn how a browser request reaches the cloud, follow it through Azure services,
 - [Intermediate builds](https://domenicolabaki.github.io/azure-playground/#builder/5) cover a print rush, photo delivery, shipment corrections and a flash sale.
 - [Advanced builds](https://domenicolabaki.github.io/azure-playground/#builder/9) cover confidential files, safe releases, ticket reservations and storm claims.
 
-The illustrated roadmap has 51 stops across ten sections. Each of the 25 resource guides has a short knowledge check. Select any stop to play, open Sections to jump ahead, or use Continue to resume. Each completed section earns a badge.
+The illustrated roadmap has 51 stops across ten sections. The 25 resource lessons combine a worked example, an ordering puzzle, a matching round and a typed blank. Move tiles by dragging or by selecting a tile and a numbered space. Select any stop to play, open Sections to jump ahead, or use Continue to resume. Each completed section earns a badge.
 
-Web, Azure and resource lessons earn 10 XP each. Flows earn 20 XP when you visit all six steps. Beginner, intermediate and advanced builds earn 30, 40 and 50 XP respectively. Each stop awards points once, for a total of 930 XP. Progress is saved per browser.
+Web, Azure and resource lessons earn 10 XP each. Flows earn 20 XP for completing the practice activities after the diagram. Beginner, intermediate and advanced builds earn 30, 40 and 50 XP respectively. Each stop awards points once, for a total of 930 XP. Progress is saved per browser.
 
- The six design questions appear after their related builds. Solving the architecture completes the scenario, and the follow-up questions are optional.
+The six design questions appear after their related builds. Solving the architecture completes the scenario, and the follow-up questions are optional.
 
 ## Building a diagram
 
@@ -28,7 +28,8 @@ The builder matches directed connections against alternative designs for each sc
 
 Open index.html or serve the repository root with a static server. GitHub Pages serves main. No build step is required.
 
-- path.js controls the roadmap, resource checks, badges and scoring.
+- path.js controls the roadmap, badges and scoring.
+- activities.js contains the interactive lessons, ordering and matching exercises, feedback and scoring handoff.
 - learn.js contains the interactive Azure lessons.
 - missions.js defines business briefs, alternative paths and resource roles.
 - builder.js contains the diagram controls, simulation and feedback.
