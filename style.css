@@ -256,3 +256,54 @@ nav{gap:12px;overflow:auto}nav a{flex:none;font-size:13px}
 @media(max-width:600px){#progress span{display:inline;font-size:11px}#progress{font-size:12px;gap:3px}}
 @media(max-width:360px){#progress span{display:none}}
 @media(min-width:761px){.nextStop p{min-height:52px}}
+body:not(.onMap){padding-left:166px}
+body:not(.onMap) main{width:min(94%,1260px)}
+#trail{position:fixed;top:0;bottom:0;left:0;width:166px;padding:34px 12px;background:#edf3fc;overflow-y:auto;z-index:3}
+.onMap #trail,.currentStep{display:none}
+.returnMap{color:#164abf;font-size:15px;font-weight:650;padding:8px}
+.pathTrail{position:relative;display:grid;gap:clamp(12px,3vh,34px);margin-top:32px}
+.pathTrail:before{content:'';position:absolute;left:21px;top:20px;bottom:22px;border-left:2px dashed #a4bce4}
+.pathTrail a{position:relative;justify-content:flex-start;gap:7px;font-size:13px;font-weight:600;min-height:48px;padding:5px;color:var(--muted);border-radius:12px}
+.pathTrail i{width:34px;height:34px;flex:none;display:grid;place-items:center;background:white;border:2px solid #cbdaf3;border-radius:50%;font-style:normal}
+.pathTrail small{font-size:11px}
+.pathTrail .visited i{background:#16745f;color:white;border-color:#16745f}
+.pathTrail a[aria-current],.pathTrail a:hover{background:white;color:var(--blue)}
+.pathTrail a[aria-current] i{background:var(--blue);color:white;border-color:var(--blue)}
+.onMap main{padding:0;display:grid;min-height:100svh;align-items:center}
+.sky{height:clamp(550px,47vw,690px)}
+.mapBadge{position:absolute;left:30%;top:50%;transform:translate(-50%,-50%);z-index:1;text-align:center;line-height:1.3;font-weight:700;font-size:21px;letter-spacing:-.03em}
+.mapBadge img{display:block;width:42px;margin:0 auto 6px}
+.mapBadge small{letter-spacing:0}
+.isle{gap:19px}
+.isle div{width:clamp(82px,8vw,113px)}
+.tiers{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.tiers button{padding:9px 15px;border-radius:9px;color:var(--muted);background:#e7edf6}
+.tiers .chosen{background:#204ed1;color:white}
+.missions{margin-top:15px;gap:16px}
+.missions button{font-size:14px;text-align:left}
+.missions span{text-align:center}
+.review{max-width:none;padding:18px 24px;border-radius:14px;border:1px solid var(--line);background:white}
+.review h3{margin:12px 0}
+.review .option{display:inline-flex;width:auto;margin-right:10px}
+.workspace .report{max-height:560px;overflow:auto}
+@media(min-width:1101px) and (max-width:1250px){
+.workspace{grid-template-columns:164px minmax(0,1fr) 228px;gap:10px}
+.palette button{font-size:12px}
+}
+@media(max-width:1100px){
+body:not(.onMap){padding-left:0}
+#trail{position:static;display:flex;justify-content:space-between;width:100%;padding:8px 3%;align-items:center}
+.pathTrail{display:none}.currentStep{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.onMap #trail{display:none}
+body:not(.onMap) main{padding-top:20px}
+}
+@media(max-width:760px){
+.sky{height:480px}.mapBadge{font-size:15px;width:43%}.mapBadge small{font-size:12px}.mapBadge img{width:28px}
+.isle div{width:64px}.isle{gap:21px}.road{padding:22px 0}.missions{gap:6px}.missions button{font-size:13px}
+.tiers{gap:4px}.tiers button{font-size:11px;padding:9px 2px;flex:1}
+.workspace:has(.log) .report{max-height:180px}
+.workspace:has(.report p) .report{order:-1}
+.review .option{width:100%}
+}
+.isle b small{display:block;font-size:12px;white-space:nowrap}
+@media(max-width:760px){.isle b small{font-size:10px}.workspace:has(.report p) .report{order:3}.workspace:has(.log) .report{order:-1}.workspace .report:has(.hintText){order:-1}}

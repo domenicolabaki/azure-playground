@@ -2,23 +2,19 @@ const $=s=>document.querySelector(s), main=$('main'),modal=$('dialog')
 let index=0,pos=0,playing=false,timer,broken=false,page,done=[],speed=1
 try{done=JSON.parse(localStorage.getItem('azureLabProgress'))||[]}catch{}
 const labNow=()=>labs[index], btn=(label,action,cls='',aria='')=>`<button class="${cls}" onclick="${action.replaceAll('"','&quot;')}" ${aria?'aria-label="'+aria+'" title="'+aria+'"':''}>${label}</button>`
-function progress(){
-$('#progress').innerHTML=`<i style="--percent:${done.length/6*100}%"></i>${done.length}/6 <span>challenges</span>`
-}
-$('#progress').onclick=()=>choose(true)
 function openBox(title,content){
 modal.innerHTML='<div class="between"><h2 id="dt">'+title+'</h2>'+btn(icon('close'),'modal.close()','square','Close')+'</div>'+content
 if(!modal.open)modal.showModal()
 modal.scrollTop=0
 }
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
-function choose(track=false){
+function choose(){
 stop()
-openBox(track?'Your progress':'Choose a flow',(track?'<p>Answer a challenge correctly to complete its flow.</p>':'')+labs.map((l,i)=>btn('<strong>0'+(i+1)+'</strong><div><b>'+l.name+'</b><small>'+l.desc+'</small></div>'+icon(done.includes(i)?'check':'next'),'start('+i+','+track+')','row')).join(''))
+openBox('Choose a flow',labs.map((l,i)=>btn('<strong>0'+(i+1)+'</strong><div><b>'+l.name+'</b><small>'+l.desc+'</small></div>'+icon(done.includes(i)?'check':'next'),'start('+i+')','row')).join(''))
 }
-function start(i,quiz=false){
+function start(i){
 modal.close();stop();index=i;pos=0;broken=false;main.className='wrap'
-let dest=quiz?'challenges':'lab'
+let dest='lab'
 if(page===dest)render()
 else location.hash=dest
 }
@@ -26,15 +22,19 @@ function render(){
 halt();main.onpointerdown=null
 clearTimeout(timer);playing=false;modal.close()
 page=location.hash.slice(1)
-if(!['home','basics','azure','library','lab','builder','challenges'].includes(page))page='home'
-$('nav').innerHTML=['home','basics','azure','library','lab','builder','challenges'].map((s,i)=>`<a href="#${s}" class="${page===s?'active':''}">${['Roadmap','Basics','Azure','Resources','Flow lab','Builder','Challenges'][i]}</a>`).join('')
-progress();main.className='wrap'
+if(page==='challenges'){history.replaceState(null,'','#builder');page='builder'}
+if(/^builder(\/([1-9]|1[0-2]))?$/.test(page)){
+ mission=Number(page.split('/')[1]||1)-1;page='builder'
+}
+if(!['home','basics','azure','library','lab','builder'].includes(page))page='home'
+main.className='wrap'
+drawTrail()
 if(page==='home')roadmap()
 else if(page==='builder')builder()
 else if(page==='azure')fundamentals()
 else if(page==='basics')basics()
 else if(page==='library')library()
-else if(page==='challenges')quiz()
+
 else layout()
 scrollTo(0,0)
 }
@@ -61,7 +61,7 @@ $('.experiment small').textContent=broken?l.why:'Simulate a failure and see wher
 $('aside').innerHTML=`<div class="between"><span class="kicker">STEP 0${pos+1} / 06</span>${btn(icon('book'),'detail("'+s.id+'")','square','Open resource guide')}</div>
 <h2>${s.name}</h2><div class="sub">${s.short}</div><hr><h3>${err?l.fault:s.title}</h3><p>${err?l.why:simple[index][pos]}</p>${err?'':'<details class="deep"><summary>How it works in Azure</summary><p>'+s.body+'</p></details>'}<div class="trace ${err?'bad':''}"><span>›_</span> ${err?'Flow interrupted':s.trace}</div>
 ${btn('Explore '+s.name+icon('next'),'detail("'+s.id+'")','more')}
-<div class="foot">${btn((err?'Fix and retry':pos===5?'Take challenge':'Next step')+icon('next'),err?'fail()':pos===5?'location.hash="challenges"':'jump(pos+1)','primary')}</div>`
+<div class="foot">${btn((err?'Fix and retry':pos===5?'Build a solution':'Next step')+icon('next'),err?'fail()':pos===5?'switchBuild('+[1,4,6,8,9,5][index]+')':'jump(pos+1)','primary')}</div>`
 }
 function expandMap(){main.classList.toggle('wide');$('.tools button').setAttribute('aria-pressed',main.classList.contains('wide'))}
 function stop(){clearTimeout(timer);playing=false;if($('.lab'))paint()}
@@ -87,16 +87,6 @@ let hits=all.filter(s=>s.category===cat&&[s.name,s.short,s.body,s.category].join
 if(hits.length)out+='<h2>'+cat+'</h2><div class="grid">'+hits.map(s=>btn(art(s.art)+'<div><b>'+s.name+'</b><small>'+s.short+'</small></div>','detail("'+s.id+'")','card')).join('')+'</div>'
 }
 $('#results').innerHTML=out||'<p>No matches. Try “queue” or “network”.</p>'};field.oninput()
-}
-function quiz(){
-let l=labNow()
-main.innerHTML='<h1>Challenges</h1><p>Apply what you learned in each flow.</p><div class="quiz"><div>'+labs.map((x,i)=>btn('0'+(i+1)+'　'+x.name+(done.includes(i)?icon('check'):''),'start('+i+',true)','row '+(i===index?'current':''))).join('')+'</div><article><span class="kicker">CHALLENGE 0'+(index+1)+' / 06</span><h2>'+l.question+'</h2>'+l.options.map((o,i)=>btn(o,'answer('+i+')','option border')).join('')+'<div id="feedback" aria-live="polite"></div>'+btn('Review flow'+icon('next'),'start(index)','more')+'</article></div>'
-}
-function answer(i){
-let l=labNow(),ok=i===l.correct
-document.querySelectorAll('.option').forEach((e,j)=>e.className='option border '+(i===j?ok?'good':'bad':''))
-if(ok&&!done.includes(index)){done.push(index);try{localStorage.setItem('azureLabProgress',JSON.stringify(done))}catch{}progress();$('.current').innerHTML+=icon('check')}
-$('#feedback').innerHTML='<p><b>'+(ok?'Correct. ':'Try again. ')+'</b>'+l.reason+'</p>'+(ok?done.length===6?'<b>All six flows completed!</b>':btn('Next challenge'+icon('next'),'start('+labs.findIndex((x,j)=>!done.includes(j))+',true)','primary'):'')
 }
 window.onhashchange=render
 document.addEventListener('toggle',e=>{if(e.target.matches('.deep')&&e.target.open&&playing){clearTimeout(timer);playing=false;$('#run').innerHTML=icon('play')+'Run flow'}},true)

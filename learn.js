@@ -25,7 +25,7 @@ const concepts=[
 ]
 let achievements={}
 try{achievements=JSON.parse(localStorage.getItem('azureJourney'))||{}}catch{}
-function earn(key){achievements[key]=true;try{localStorage.setItem('azureJourney',JSON.stringify(achievements))}catch{}}
+function earn(key){achievements[key]=true;try{localStorage.setItem('azureJourney',JSON.stringify(achievements))}catch{};if(page&&page!=='home')drawTrail()}
 function fundamentals(t=topic,c=choice){
  topic=t;choice=c
  const [name,q,list,test,correct]=concepts[t],a=list[c]
@@ -53,30 +53,49 @@ const stops=[
  ['Meet Azure','Choose hosting, compare locations and explore costs.','azure','globe'],
  ['Resource library','Open a resource to learn the job it does.','library','box'],
  ['Flow lab','Follow a request through six steps. Try breaking one.','lab','flow'],
- ['Builder','Solve an architecture puzzle by connecting services.','builder','braces'],
- ['Challenges','Test your knowledge across six Azure scenarios.','challenges','award']
+ ['Beginner','Build a menu, booking lookup, quote form and reminders.','builder/1','braces'],
+ ['Intermediate','Handle rushes, independent work and failures.','builder/5','bolt'],
+ ['Advanced','Design private access, releases and resilient systems.','builder/9','award']
 ]
+function completion(){
+ return [achievements.basics,concepts.every((_,i)=>achievements['topic'+i]),achievements.library,achievements.lab,...levels.map((_,i)=>drafts.slice(i*4,i*4+4).every(x=>x.solved))]
+}
+function route(i){
+ if(i<4)return stops[i][2]
+ const start=(i-4)*4,offset=drafts.slice(start,start+4).findIndex(d=>!d.solved)
+ return 'builder/'+(1+start+Math.max(0,offset))
+}
+function drawTrail(){
+ const trail=$('#trail'),home=page==='home'
+ document.body.classList.toggle('onMap',home)
+ if(home){trail.innerHTML='';return}
+ const active=page==='builder'?4+Math.floor(mission/4):stops.findIndex(s=>s[2]===page)
+ const complete=completion()
+ trail.innerHTML=`<a class="returnMap" href="#home">${icon('back')} Roadmap</a>
+ <span class="currentStep">Stop ${active+1} of 7 · ${stops[active][0]}</span>
+ <div class="pathTrail">${stops.map(([title],i)=>`<a href="#${route(i)}" ${i===active?'aria-current="step"':''} class="${complete[i]?'visited':''}"><i>${complete[i]?'✓':i+1}</i><span>${title}${i>=4?'<small>'+drafts.slice((i-4)*4,(i-3)*4).filter(x=>x.solved).length+' of 4 builds</small>':''}</span></a>`).join('')}</div>`
+}
 function roadmap(){
- const completed=[achievements.basics,concepts.every((_,i)=>achievements['topic'+i]),achievements.library,achievements.lab,achievements.builder,done.length===6]
+ const completed=completion()
  let next=completed.findIndex(x=>!x),count=completed.filter(Boolean).length
- const points=[[17,79],[49,79],[81,79],[81,27],[49,27],[17,27]]
+ const points=[[17,20],[49,20],[81,20],[81,51],[81,82],[49,82],[17,82]]
  main.innerHTML=`<div class="road">
- <section><span class="kicker">AZURE FUNDAMENTALS</span><h1>${count===6?'You made it!':'Your cloud journey'}</h1>
- <p>${count===6?'You’ve completed every stop. Pick a lesson to play again.':'Start with a click in a browser. Finish by designing your own cloud architecture.'}</p>
- <div class="meter">${completed.map(x=>'<i class="'+(x?'earned':'')+'"></i>').join('')}</div><small>${count} of 6 stops complete</small>
+ <section><span class="kicker">AZURE FUNDAMENTALS</span><h1>${count===7?'You made it!':'Your cloud journey'}</h1>
+ <p>${count===7?'You’ve completed every stop. Pick a lesson to play again.':'Start with a click in a browser. Follow the path to build cloud systems for twelve business problems.'}</p>
+ <div class="meter">${completed.map(x=>'<i class="'+(x?'earned':'')+'"></i>').join('')}</div><small>${count} of 7 stops complete</small>
  <div class="nextStop"><b>${next<0?'Play again':stops[next][0]}</b><p>${next<0?'Try a different solution in the builder.':stops[next][1]}</p>
- <a class="primary" href="#${next<0?'builder':stops[next][2]}">${next<0?'Open builder':count?'Continue':'Start learning'} ${icon('next')}</a></div></section>
- <div class="sky">
+ <a class="primary" href="#${next<0?'builder':route(next)}">${next<0?'Open builder':count?'Continue':'Start learning'} ${icon('next')}</a></div></section>
+ <div class="sky"><div class="mapBadge"><img src="logo.svg" alt="">Azure Playground<small>Builder · 12 scenarios</small></div>
  <svg viewBox="0 0 700 530" preserveAspectRatio="none" aria-hidden="true">
- <path d="M119 419H570Q660 419 660 330V228Q660 143 570 143H119" stroke="#fff" stroke-width="32" fill="none"/>
- <path d="M119 419H570Q660 419 660 330V228Q660 143 570 143H119" stroke="#89b3ef" stroke-width="4" stroke-dasharray="10 10" fill="none"/>
- ${[[30,230],[315,270],[490,30],[200,475],[525,485]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="white"><circle r="17" cx="20"/><circle r="26" cx="50" cy="-11"/><rect x="6" y="-9" rx="14" width="90" height="26"/></g>`).join('')}
+ <path d="M119 106H525Q567 106 567 156V385Q567 435 518 435H119" stroke="#fff" stroke-width="32" fill="none"/>
+ <path d="M119 106H525Q567 106 567 156V385Q567 435 518 435H119" stroke="#89b3ef" stroke-width="4" stroke-dasharray="10 10" fill="none"/>
+ ${[[18,245],[365,278],[475,24],[200,502],[604,359]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="white"><circle r="17" cx="20"/><circle r="26" cx="50" cy="-11"/><rect x="6" y="-9" rx="14" width="90" height="26"/></g>`).join('')}
  </svg>
- ${stops.map(([label,desc,href,pic],i)=>`<a href="#${href}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="Step ${i+1}, ${label}. ${desc}" class="isle ${next===i?'upNext':''} ${completed[i]?'reached':''}" title="${desc}"><div>${i===5?'<svg viewBox="0 0 80 85" class="art"><path fill="#ffbc39" stroke="#87501e" stroke-width="2" d="M16 9h48v19q0 19-20 25v12h13v8H23v-8h13V53Q16 47 16 28Z"/><path fill="none" stroke="#ce7b12" stroke-width="5" d="M16 15H5Q4 39 23 39M64 15H75Q76 39 57 39"/><path fill="white" d="M40 14l5 10 11 1-8 8 2 10-10-5-10 5 2-10-8-8 11-1Z"/></svg>':art(pic)}<i>${completed[i]?'✓':i+1}</i></div><b>${label}</b></a>`).join('')}
+ ${stops.map(([label,desc,href,pic],i)=>`<a href="#${route(i)}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="Step ${i+1}, ${label}. ${desc}" class="isle ${next===i?'upNext':''} ${completed[i]?'reached':''}" title="${desc}"><div>${i===6?'<svg viewBox="0 0 80 85" class="art"><path fill="#ffbc39" stroke="#87501e" stroke-width="2" d="M16 9h48v19q0 19-20 25v12h13v8H23v-8h13V53Q16 47 16 28Z"/><path fill="none" stroke="#ce7b12" stroke-width="5" d="M16 15H5Q4 39 23 39M64 15H75Q76 39 57 39"/><path fill="white" d="M40 14l5 10 11 1-8 8 2 10-10-5-10 5 2-10-8-8 11-1Z"/></svg>':art(pic)}<i>${completed[i]?'✓':i+1}</i></div><b>${label}${i>=4?'<small>'+drafts.slice((i-4)*4,(i-3)*4).filter(x=>x.solved).length+' / 4 builds</small>':''}</b></a>`).join('')}
  </div></div>`
  const preview=$('.nextStop'),original=preview.innerHTML
  document.querySelectorAll('.isle').forEach((stop,i)=>{
-  const show=()=>{preview.innerHTML='<b>'+stops[i][0]+'</b><p>'+stops[i][1]+'</p><a class="primary" href="#'+stops[i][2]+'">'+(completed[i]?'Review':'Explore')+icon('next')+'</a>'}
+  const show=()=>{preview.innerHTML='<b>'+stops[i][0]+'</b><p>'+stops[i][1]+'</p><a class="primary" href="#'+route(i)+'">'+(completed[i]?'Review':'Explore')+icon('next')+'</a>'}
   stop.onmouseenter=show;stop.onfocus=show
   stop.onmouseleave=stop.onblur=()=>{preview.innerHTML=original}
  })
