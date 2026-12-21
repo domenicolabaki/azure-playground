@@ -1,20 +1,8 @@
-/* Color the next action without changing its shape or its keyboard focus ring. */
-:root{--guide:#7040bf;--guide-soft:#f0eaff;--guide-ink:#51259a}
-:is(button,a)[data-guide="action"]{
-  background-color:var(--guide)!important;
-  color:white!important;
+/* Keep keyboard focus, selection and answer feedback independent of guidance. */
+:is(button,a).primary[data-guide="action"] {
+  background-color:#7040bf;
+  color:white;
+  box-shadow:0 4px #482389;
   transition:none;
 }
-:is(button,a)[data-guide="action"]:hover{background-color:#58259e!important}
-[data-guide="action"] :is(small,strong,svg:not(.art)){color:inherit}
-.primary[data-guide="action"]{box-shadow:0 4px #482389!important}
-:is(.report,.tile) button[data-guide="action"]{border-radius:9px}
-[data-guide="field"]:not([type="range"]),
-[data-guide="group"] button:enabled:not(.picked,.remove,[aria-pressed="true"],.hoverSlot){
-  color:var(--guide-ink)!important;
-  background-color:var(--guide-soft)!important;
-  transition:none;
-}
-input[type="range"][data-guide]{accent-color:var(--guide)}
-.tile button[data-piece]{border-radius:12px}
-.pad[data-guide]{background:#e6dbff;border-color:#ab88ef}
+:is(button,a).primary[data-guide="action"]:hover {background-color:#58259e}

@@ -349,9 +349,6 @@ body:not(.onMap) main{padding-top:20px}
 .caption small{font-size:13px;font-weight:600;margin-top:5px}
 .complete .pad{background:#d0fcea;border-color:#0da681;box-shadow:0 8px #0da681,0 13px #06775f}
 .complete .pad i{background:#05745b}
-.recommended .pad{background:#e6dbff;border-color:#ab88ef;box-shadow:0 8px #a17de6,0 13px #7142b5}
-.recommended .pad i{background:#7040bf}
-.recommended small{color:#51259a}
 .waypoint:hover .pad,.waypoint:focus-visible .pad{transform:translateY(-7px) rotate(-5deg)}
 .waypoint:active .pad{transform:translateY(4px)}
 .buddy{position:absolute;left:6%;top:41px;width:21%;animation:floaty 4s ease-in-out infinite}
