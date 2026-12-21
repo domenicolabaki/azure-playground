@@ -172,8 +172,13 @@ function pairPick(el){
  }
  const list=deck[cardNo].pairs
  if(el.dataset.pair!==other.dataset.pair){
-  const term=el.dataset.side==='0'?el:other
-  coach('Try again. '+term.textContent+' goes with “'+list[term.dataset.pair][1]+'”.',false)
+  const cue=page==='resource'?'Think about the job each service performs.':page==='azure'?'Compare what each option is responsible for.':[
+   'Think about who sends the request, who handles it and where the data lives.',
+   'Look at the action, the address and the extra options separately.',
+   'Is the goal to read, create, change or remove something?',
+   'Check whether you’re looking at a status code or an action.'
+  ][chapter]
+  coach('Those don’t match. '+cue,false)
   state.picked=null;return
  }
  for(const e of [el,other]){e.disabled=true;e.classList.add('paired')}
@@ -216,7 +221,7 @@ function setTile(target){
  if(!tile)return coach('Choose one of the tiles above first.',false)
  const i=+tile.dataset.tile
  if(tile.dataset.tile!==target.dataset.target){
-  const msg=+target.dataset.target<i?'This comes later. The previous step is “'+c.items[i-1]+'”.':'This comes earlier. It belongs before “'+c.items[i+1]+'”.'
+  const msg=page==='azure'?'Think about which scope contains the others.':'That step doesn’t fit here. What has to happen before it can start?'
   return coach(msg,false)
  }
  target.querySelector('span').textContent=tile.textContent
@@ -225,22 +230,34 @@ function setTile(target){
  else coach('Step '+(i+1)+' is in place. '+(c.items.length-a.count)+' left.')
 }
 function recall(c){
- $('#lesson').innerHTML='<form class="recall"><div>'+c.prompt.replace('__','<input style="width:min(100%, '+Math.max(9,c.word.split('|')[0].length+2)+'ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Missing word" placeholder="Type here" required>')+'</div><div class="between"><button type="button" class="more" onclick="wordHint(event)">Hint</button><button class="primary" type="submit">Check answer</button></div></form>'
+ $('#lesson').innerHTML='<form class="recall"><div>'+c.prompt.replace('__','<input style="width:min(100%, 13ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Missing word" placeholder="Type here" required>')+'</div><div class="between"><button type="button" class="more" onclick="wordHint(event)">Hint</button><button class="primary" type="submit">Check answer</button></div></form>'
  $('.recall').onsubmit=e=>{
   e.preventDefault()
   const box=$('.recall input'),ans=c.word.split('|'),clean=x=>x.toLowerCase().replace(/[. _-]/g,'').trim()
   if(!ans.some(v=>clean(v)===clean(box.value))){
    activityState.tries++
-   const first=ans[0],clue=activityState.tries>1?'The answer is “'+first+'”. Type it to finish.':'Look for '+first.length+' characters starting with “'+first[0]+'”.'
-   coach('Try again. '+clue,false)
+   coach(activityState.tries===1?'Not quite. Read the whole sentence and try again.':'Still unsure? Use Hint or go back to review the example.',false)
    box.select();return
   }
   box.disabled=true;$('.recall .between').hidden=true;$('.recall .between').style.display='none'
   ready('Correct! '+c.why);$('#advance button').focus({preventScroll:true})
  }
 }
+const recallClues={
+ basics:['What travels back after the server handles a request?','Which HTTP method reads data without changing it?','You want to edit one field while keeping the rest.','The request reached the shop, but the item no longer exists.'],
+ azure:['Which level can you delete to retire several related resources together?','The provider runs the entire application. Think of the service model’s abbreviation.','Think of the larger geographic area that contains several facilities.','What could notify the team without stopping any services?'],
+ lab:['Which layer prepares the data for a particular screen? Use its abbreviation.','The server took the job but has not finished it. Which success code fits?','How can you tell whether the saved value matches what you requested?','Think of the network interface that gives a service a private address.','Recall the protocol for exchanging proof of identity during deployment.','Which part of a file address distinguishes originals from previews?'],
+ resource:{
+ ui:'Think of the layer that draws the buttons and text.',edge:'Think of the public entrance to a building.',apim:'What checks incoming traffic before letting it through?',bff:'Use the initials of the layer that adapts results for one screen.',api:'Which side of an application can enforce rules the user cannot change?',app:'Think of the Azure product for managed web hosting.',static:'How would you describe a page that is already built when a visitor requests it?',
+ db:'Which database operation can be committed or rolled back?',blob:'Think of the level between a storage account and an individual file.',bus:'Think of people waiting in line for their turn.',logic:'A timer or a new message can play this role.',fn:'Think of the unit of code a trigger invokes.',event:'What reports something that already happened?',notify:'What lets a workflow use another service’s actions?',
+ vnet:'Think of the smaller address range within the larger network.',dns:'Which system looks up an address using a name?',pe:'Think of the network interface representing a particular service.',id:'What temporary credential can the app include in a request?',vault:'Think of a secure place to keep valuables.',entra:'Recall the name of Microsoft’s identity provider.',
+ monitor:'What links related calls when you investigate a slow request?',rg:'Which level sits between the subscription and the individual resource?',bicep:'Recall the language for declaring Azure infrastructure.',ci:'What executes the steps of a workflow?',oidc:'Which protocol lets the deployment job prove its identity?'
+ }
+}
 function wordHint(e){
  e.preventDefault()
- const word=deck[cardNo].word.split('|')[0]
- coach(deck[cardNo].why+' Starts with “'+word[0]+'”.');$('.recall input').focus()
+ const k=page==='resource'?lessonStop.url.split('/')[1]:page==='lab'?index:page==='azure'?topic:chapter
+ coach(recallClues[page][k])
+ $('.coach').className='coach hint'
+ $('.recall input').focus()
 }

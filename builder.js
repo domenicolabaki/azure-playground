@@ -76,8 +76,8 @@ function evaluateBuild(){
   if(!linked(a,b)){
    const reverse=linked(b,a),wrong=extra.find(([x])=>x===a)
    const reason=m.why[to]||m.why[from]||guidance[to]||guidance[from]||'This step must reach the next part of the business process.'
-   const clue='One option is '+resName(a)+' → '+resName(b)+'.'
-   if(reverse)return fail('The arrow is backwards. '+resName(a)+' initiates this call. '+reason,a,b+'-'+a,clue)
+   const clue=!(a in d.nodes)||!(b in d.nodes)?'Look for a missing capability in the resource list.':'Check which component initiates the work and which one receives it.'
+   if(reverse)return fail('Check the direction of this call. '+reason,a,b+'-'+a,clue)
    if(wrong){
     const id=wrong[1]
     const note=a==='ui'&&id==='db'?'A direct connection from the browser would bypass server-side access checks.':resName(id)+' handles '+catalog[id].short.toLowerCase()+'.'
@@ -121,7 +121,14 @@ function reviewAnswer(form){
   try{localStorage.setItem('azureLabProgress',JSON.stringify(done))}catch{}
   $('.review summary').textContent='✓ Design check'
  }
- $('#reviewAnswer').textContent=ok?'Correct. '+why:'Try again. '+why+' The missing term begins with '+answers[0][0].toUpperCase()+'.'
+ $('#reviewAnswer').textContent=ok?'Correct. '+why:[
+  'Which side of the application can a visitor control?',
+  'Think of a success code for work that is still pending.',
+  'A timeout can happen after a successful write. How can you avoid repeating it?',
+  'Think about what gives the service an address inside your network.',
+  'Recall the protocol that replaces a long-lived deployment password.',
+  'How can you tell an original file apart from a generated preview?'
+ ][q]
  $('#reviewAnswer').className=ok?'good':'bad'
 }
 function simulateBuild(){

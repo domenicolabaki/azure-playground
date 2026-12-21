@@ -1,68 +1,20 @@
-/* The outline does not alter layout or cover the control's hit area. */
-[data-guide] {
-  outline: 3px solid #f5a000;
-  outline-offset: 4px;
-  animation: guide-ring 1.52s ease-out 3;
-  scroll-margin-block: 38px;
+/* Color the next action without changing its shape or its keyboard focus ring. */
+:root{--guide:#7040bf;--guide-soft:#f0eaff;--guide-ink:#51259a}
+:is(button,a)[data-guide="action"]{
+  background-color:var(--guide)!important;
+  color:white!important;
+  transition:none;
 }
-[data-guide]:focus-visible {
-  outline-color: #e18a00;
-  box-shadow: 0 0 0 2px #1949c7;
+:is(button,a)[data-guide="action"]:hover{background-color:#58259e!important}
+[data-guide="action"] :is(small,strong,svg:not(.art)){color:inherit}
+.primary[data-guide="action"]{box-shadow:0 4px #482389!important}
+:is(.report,.tile) button[data-guide="action"]{border-radius:9px}
+[data-guide="field"]:not([type="range"]),
+[data-guide="group"] button:enabled:not(.picked,.remove,[aria-pressed="true"],.hoverSlot){
+  color:var(--guide-ink)!important;
+  background-color:var(--guide-soft)!important;
+  transition:none;
 }
-[data-guide="action"] {position:relative}
-[data-guide="action"]::after {
-  content:"";
-  position:absolute;
-  z-index:2;
-  right:-12px;
-  bottom:-15px;
-  width:25px;
-  height:29px;
-  pointer-events:none;
-  background:url('pointer.svg') center / contain no-repeat;
-  filter:drop-shadow(0 2px 1px #12306033);
-  animation:guide-point 1.52s ease-in-out 3;
-}
-[data-guide="group"]{border-radius:14px;outline-offset:4px}
-#diagram[data-guide]{outline-offset:-4px}
-.tile button[data-guide] {border-radius:12px}
-.pad[data-guide] {outline-offset:5px}
-.pairBoard button[data-guide]::after{right:-8px;bottom:-9px}
-.report [data-guide]{outline-offset:2px;border-radius:6px}
-.report .continue button[data-guide]{margin:9px 0 17px}
-.report .continue button[data-guide]::after{right:-6px}
-.recall input[data-guide],.review input[data-guide]{outline-offset:3px}
-.guide-jump:not([hidden]){
-  position:fixed;
-  bottom:max(16px,env(safe-area-inset-bottom));
-  right:16px;
-  padding:10px 16px;
-  border-radius:24px;
-  border:2px solid #edad25;
-  color:#172e53;
-  background:#fff6da;
-  box-shadow:0 4px 16px #14356026;
-  z-index:10;
-}
-@keyframes guide-ring {
-  0%,100%{outline-offset:4px;outline-color:#f5a000}
-  45%{outline-offset:7px;outline-color:#ffcd59}
-}
-@keyframes guide-point {
-  0%,100%{transform:translate(0,0)}
-  45%{transform:translate(4px,5px)}
-  70%{transform:translate(-2px,-2px) scale(.94)}
-}
-@media(max-width:600px){
-  [data-guide="action"]::after{right:-7px;bottom:-11px;width:21px;height:25px}
-  [data-guide="group"]{outline-offset:2px}
-}
-@media(prefers-reduced-motion:reduce){
-  [data-guide],[data-guide]::after{animation:none!important}
-}
-#diagram[data-guide]{animation-name:guide-canvas;outline-offset:-4px}
-@keyframes guide-canvas{
-  0%,100%{outline-color:#f5a000;outline-offset:-4px}
-  45%{outline-color:#ffcd59;outline-offset:-7px}
-}
-@media(prefers-reduced-motion:reduce){#diagram[data-guide]{animation:none}}
+input[type="range"][data-guide]{accent-color:var(--guide)}
+.tile button[data-piece]{border-radius:12px}
+.pad[data-guide]{background:#e6dbff;border-color:#ab88ef}

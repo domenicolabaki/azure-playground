@@ -1,10 +1,6 @@
 // Observe the rendered controls so the cue follows button, keyboard, drag and timer updates.
 (() => {
   let highlighted, frame, retryField
-  const jump = document.createElement('button')
-  jump.className = 'guide-jump'
-  jump.hidden = true
-  document.body.append(jump)
   const inView = node => {
     if (!node || !node.getClientRects().length) return false
     const r = node.getBoundingClientRect()
@@ -91,21 +87,9 @@
         target.dataset.guide = kind
       }
     }
-    const offscreen = target && !inView(target) && target.getClientRects().length &&
-      !modal.open && page !== 'home' && page !== 'library' && !$('.ghost') && !main.classList.contains('wide')
-    jump.hidden = !offscreen
-    if (offscreen) {
-      const above = target.getBoundingClientRect().bottom <= 10
-      const label = above ? '↑ Next action' : 'Next action ↓'
-      if (jump.textContent !== label) jump.textContent = label
-    }
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update)
-  }
-  jump.onclick = () => {
-    if (!highlighted) return
-    highlighted.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   }
   document.addEventListener('submit', event => {
     const form = event.target

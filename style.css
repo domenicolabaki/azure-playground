@@ -349,9 +349,9 @@ body:not(.onMap) main{padding-top:20px}
 .caption small{font-size:13px;font-weight:600;margin-top:5px}
 .complete .pad{background:#d0fcea;border-color:#0da681;box-shadow:0 8px #0da681,0 13px #06775f}
 .complete .pad i{background:#05745b}
-.recommended .pad{background:#fff5c6;border-color:#ffa920;box-shadow:0 8px #ffb129,0 13px #cd7411,0 0 0 10px #ffca3a40}
-.recommended .pad i{background:#a55107}
-.recommended small{color:#994607}
+.recommended .pad{background:#e6dbff;border-color:#ab88ef;box-shadow:0 8px #a17de6,0 13px #7142b5}
+.recommended .pad i{background:#7040bf}
+.recommended small{color:#51259a}
 .waypoint:hover .pad,.waypoint:focus-visible .pad{transform:translateY(-7px) rotate(-5deg)}
 .waypoint:active .pad{transform:translateY(4px)}
 .buddy{position:absolute;left:6%;top:41px;width:21%;animation:floaty 4s ease-in-out infinite}
@@ -524,3 +524,4 @@ body:not(.studying) .pathTrail a:not([aria-current]){color:#536883;font-weight:5
 .review form label{display:block;margin:0;flex:1 1 450px;max-width:none;border:0;padding:0;font-size:18px;line-height:2}
 .review input{display:inline-block;width:150px;border-bottom:2px solid var(--blue);background:var(--pale);border-radius:6px;padding:0 8px}
 #reviewAnswer:not(:empty){padding:14px;border-radius:10px}
+.coach.hint{background:#f0eaff;color:#51259a;padding:18px;border:0;border-radius:16px}
